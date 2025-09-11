@@ -1,17 +1,34 @@
+import React from 'react';
+
 import './App.css';
 import ParticleButton from '@/components/kokonutui/particle-button';
 import { ThemeToggleButton, useThemeTransition } from '@/components/ui/theme-toggle-button';
+import { useExtensionTheme } from '@/hooks/use-theme';
+import { useActiveTabMessenger } from '@/hooks/use-active-tab-messenger';
+import { useState } from 'react';
 
 function App() {
-  const { theme, setTheme } = useTheme()
-  const { startTransition } = useThemeTransition()
+  const { theme, toggleTheme } = useExtensionTheme();
+  const { startTransition } = useThemeTransition();
+  const [isMounted, setIsMounted] = useState(false);
+  const { sendMessage } = useActiveTabMessenger();
 
   const handleThemeToggle = () => {
-    const newTheme = theme === "dark" ? "light" : "dark"
     startTransition(() => {
-      setTheme(newTheme)
-    })
-  }
+      toggleTheme();
+    });
+  };
+
+  const handleParticleButtonClick = async () => {
+    try {
+      const success = await sendMessage({ action: 'mountSmoothTab' });
+      if (success) {
+        setIsMounted(true);
+      }
+    } catch (error) {
+      console.error('Failed to mount component:', error);
+    }
+  };
 
   return (
     <>
@@ -23,7 +40,10 @@ function App() {
         />
       </div>
 
-      <ParticleButton >Click Me </ParticleButton>
+      <ParticleButton onClick={handleParticleButtonClick}>
+        {isMounted ? 'Component Mounted' : 'Click Me'}
+      </ParticleButton>
+
       <p className="read-the-docs">
         &copy; 2025 YAHodu. All rights reserved.
       </p>

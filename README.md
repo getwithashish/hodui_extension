@@ -4,4 +4,12 @@
 > When opening it in the browser, it might show permission error (especially in firefox).
 > If so, make sure that the browser has right permissions or `chown` the artifacts to a user permissible by the browser.
 
-This template should help get you started developing with React in WXT.
+Follow this guide to use shadcn with WXT: [Guide](https://github.com/wxt-dev/examples/tree/main/examples/react-shadcn)
+
+To add components using shadcn cli, you need to vite.config.ts, just to inform shadcn cli which framework this project uses.
+
+Added theme support in vite using: [Theme in Vite](https://ui.shadcn.com/docs/dark-mode/vite)
+Used a button from shadcn instead.
+
+
+Have a look at this when UI styling issue comes: [Blog](https://aabidk.dev/blog/building-modern-cross-browser-web-extensions-content-scripts-and-ui/)

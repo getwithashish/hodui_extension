@@ -1,6 +1,8 @@
 import React from 'react';
+
 import ReactDOM from 'react-dom/client';
 import App from './App.tsx';
+import { ThemeProvider } from '#imports';
 import './style.css';
 import "@/assets/tailwind.css";
 

@@ -1,5 +1,7 @@
 "use client";
 
+import React from 'react';
+
 /**
  * @author: @dorian_baffier
  * @description: Particle Button
@@ -64,7 +66,7 @@ function SuccessParticles({
 export default function ParticleButton({
     children,
     onClick,
-    onSuccess,
+    // onSuccess,
     successDuration = 1000,
     className,
     ...props
@@ -74,6 +76,13 @@ export default function ParticleButton({
 
     const handleClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
         setShowParticles(true);
+
+        if (onClick) {
+            onClick(e);
+            // if (result instanceof Promise) {
+            //     await result;
+            // }
+        }
 
         setTimeout(() => {
             setShowParticles(false);
