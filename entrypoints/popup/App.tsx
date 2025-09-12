@@ -21,7 +21,8 @@ function App() {
 
   const handleParticleButtonClick = async () => {
     try {
-      const success = await sendMessage({ action: 'mountSmoothTab' });
+      const success = await sendMessage({ action: 'mountLayout', layoutId: 'kokonut' });
+
       if (success) {
         setIsMounted(true);
       }
