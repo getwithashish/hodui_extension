@@ -1,4 +1,4 @@
-import { LayoutConfig } from '@/types/layouts';
+import { LayoutConfig } from '@/types/layout';
 import KokonutLayout from '@/layouts/kokonut-layout';
 import KokonutLayoutSecond from '@/layouts/kokonut-layout-second';
 

@@ -1,15 +1,15 @@
-import { defineConfig } from 'wxt';
-import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from "wxt";
+import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
-  modules: ['@wxt-dev/module-react'],
+  modules: ["@wxt-dev/module-react"],
   manifest: {
     web_accessible_resources: [
       {
-        resources: ['smooth-tab-iframe.html', 'assets/tailwind.css'],
-        matches: ['<all_urls>'], // Adjust matches as needed
+        resources: ["smooth-tab-iframe.html", "assets/tailwind.css"],
+        matches: ["<all_urls>"], // Adjust matches as needed
       },
     ],
   },

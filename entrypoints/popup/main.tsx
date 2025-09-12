@@ -1,9 +1,9 @@
 import React from 'react';
 
 import ReactDOM from 'react-dom/client';
-import App from './App.tsx';
+import App from '@/entrypoints/popup/App.tsx';
 import { ThemeProvider } from '#imports';
-import './style.css';
+import '@/entrypoints/popup/style.css';
 import "@/assets/tailwind.css";
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

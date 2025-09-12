@@ -19,3 +19,5 @@ For bumping versions:
 `npm version patch`
 `npm version minor`
 `npm version major`
+
+OpenTelemetry would be used along with `consola` logging. So, skipping the inclusion of detailed structured data in logs.

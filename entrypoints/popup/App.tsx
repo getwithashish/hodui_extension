@@ -1,11 +1,12 @@
 import React from 'react';
 
-import './App.css';
 import ParticleButton from '@/components/kokonutui/particle-button';
 import { ThemeToggleButton, useThemeTransition } from '@/components/ui/theme-toggle-button';
 import { useExtensionTheme } from '@/hooks/use-theme';
 import { useActiveTabMessenger } from '@/hooks/use-active-tab-messenger';
 import { useState } from 'react';
+import './App.css';
+import logger from '@/loggers';
 
 function App() {
   const { theme, toggleTheme } = useExtensionTheme();
@@ -27,7 +28,7 @@ function App() {
         setIsMounted(true);
       }
     } catch (error) {
-      console.error('Failed to mount component:', error);
+      logger.error('Failed to mount component:', error);
     }
   };
 

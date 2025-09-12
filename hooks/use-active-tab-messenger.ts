@@ -1,3 +1,4 @@
+import logger from "@/loggers";
 import { ContentScriptMessage, MountResult } from "@/types/common";
 import { browser } from "wxt/browser";
 
@@ -31,20 +32,35 @@ export const useActiveTabMessenger = () => {
   const sendMessage = async (
     message: ContentScriptMessage
   ): Promise<boolean> => {
+    logger.debug("Querying for active tab");
+
     const [activeTab] = await browser.tabs.query({
       active: true,
       currentWindow: true,
     });
 
     if (!activeTab?.id) {
+      logger.error("No active tab found when attempting to send message");
       throw new Error("No active tab found");
     }
 
-    const response: MountResult = await browser.tabs.sendMessage(
-      activeTab.id,
-      message
-    );
-    return response?.success ?? false;
+    try {
+      logger.debug(`Sending message to tab ${activeTab.id}:`, message);
+
+      const response: MountResult = await browser.tabs.sendMessage(
+        activeTab.id,
+        message
+      );
+
+      const success = response?.success ?? false;
+
+      logger.debug(`Message sent to tab ${activeTab.id}: ${success}`);
+
+      return success;
+    } catch (error) {
+      logger.error(`Failed to send message to tab ${activeTab.id}:`, error);
+      throw error;
+    }
   };
 
   return { sendMessage };

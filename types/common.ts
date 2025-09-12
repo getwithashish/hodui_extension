@@ -1,4 +1,4 @@
-import { LayoutContentScriptMessage, LayoutMountResult } from "@/types/layouts";
+import { LayoutContentScriptMessage, LayoutMountResult } from "@/types/layout";
 
 export type MountResult = LayoutMountResult | null;
 
