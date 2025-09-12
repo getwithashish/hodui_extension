@@ -13,3 +13,9 @@ Used a button from shadcn instead.
 
 
 Have a look at this when UI styling issue comes: [Blog](https://aabidk.dev/blog/building-modern-cross-browser-web-extensions-content-scripts-and-ui/)
+
+
+For bumping versions:
+`npm version patch`
+`npm version minor`
+`npm version major`
