@@ -2,7 +2,7 @@
   "name": "hodui",
   "description": "Open Universal UI for all Websites",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.0.1",
   "type": "module",
   "scripts": {
     "dev": "wxt --host 0.0.0.0",
