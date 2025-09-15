@@ -1,4 +1,8 @@
-import { LayoutContentScriptMessage, LayoutMountResult } from "@/types/layout";
+import {
+  LayoutAction,
+  LayoutContentScriptMessage,
+  LayoutMountResult,
+} from "@/types/layout";
 import { UniversalLayoutManager } from "./layout-manager";
 import logger from "@/loggers";
 
@@ -20,7 +24,7 @@ export class LayoutMessageHandler {
 
     try {
       switch (request.action) {
-        case "mountLayout": {
+        case LayoutAction.MOUNT: {
           if (!request.layoutId) {
             logger.warn(`Cannot mount layout without layoutId: ${request}`);
 
@@ -38,7 +42,7 @@ export class LayoutMessageHandler {
           return true;
         }
 
-        case "unmountLayout": {
+        case LayoutAction.UNMOUNT: {
           if (!request.layoutId) {
             logger.warn(`Cannot unmount layout without layoutId: ${request}`);
 
@@ -59,7 +63,7 @@ export class LayoutMessageHandler {
           return true;
         }
 
-        case "toggleLayout": {
+        case LayoutAction.TOGGLE: {
           if (!request.layoutId) {
             logger.warn(`Cannot toggle layout without layoutId: ${request}`);
 
@@ -92,7 +96,7 @@ export class LayoutMessageHandler {
           return true;
         }
 
-        case "switchLayout": {
+        case LayoutAction.SWITCH: {
           if (!request.layoutId) {
             logger.warn(`Cannot switch layout without layoutId: ${request}`);
 
@@ -125,7 +129,7 @@ export class LayoutMessageHandler {
           return true;
         }
 
-        case "getCurrentLayout": {
+        case LayoutAction.GET_CURRENT: {
           const currentLayout = this.layoutManager.getCurrentLayout();
 
           logger.debug("Getting current layout:", currentLayout);

@@ -5,8 +5,10 @@ import { ThemeToggleButton, useThemeTransition } from '@/components/ui/theme-tog
 import { useExtensionTheme } from '@/hooks/use-theme';
 import { useActiveTabMessenger } from '@/hooks/use-active-tab-messenger';
 import { useState } from 'react';
-import './App.css';
 import logger from '@/loggers';
+import { LayoutAction } from '@/types/layout';
+import { MessageType } from '@/types/common';
+import './App.css';
 
 function App() {
   const { theme, toggleTheme } = useExtensionTheme();
@@ -20,9 +22,21 @@ function App() {
     });
   };
 
-  const handleParticleButtonClick = async () => {
+  const handleComponentButtonClick = async () => {
     try {
-      const success = await sendMessage({ action: 'mountLayout', layoutId: 'kokonut' });
+      const success = await sendMessage({ type: MessageType.LAYOUT, action: LayoutAction.MOUNT, layoutId: 'kokonut' });
+
+      if (success) {
+        setIsMounted(true);
+      }
+    } catch (error) {
+      logger.error('Failed to mount component:', error);
+    }
+  };
+
+  const handleGenerationButtonClick = async () => {
+    try {
+      const success = await sendMessage({ type: MessageType.GEN_LAYOUT, action: LayoutAction.MOUNT, layoutId: 'kokonut' });
 
       if (success) {
         setIsMounted(true);
@@ -42,8 +56,12 @@ function App() {
         />
       </div>
 
-      <ParticleButton onClick={handleParticleButtonClick}>
-        {isMounted ? 'Component Mounted' : 'Click Me'}
+      <ParticleButton onClick={handleComponentButtonClick}>
+        {isMounted ? 'Component Mounted' : 'Mount Component'}
+      </ParticleButton>
+
+      <ParticleButton onClick={handleGenerationButtonClick}>
+        {isMounted ? 'Generated' : 'Generate'}
       </ParticleButton>
 
       <p className="read-the-docs">

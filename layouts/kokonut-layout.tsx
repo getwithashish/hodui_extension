@@ -1,6 +1,6 @@
-import React from 'react';
+import React from "react";
 
-import SmoothTab from '@/components/kokonutui/smooth-tab';
+import SmoothTab from "@/components/kokonutui/smooth-tab";
 
 const KokonutLayout = () => {
   return (

@@ -7,7 +7,7 @@ import ConsolaReporter from "@/loggers/reporter/consola-reporter";
  * - default levelIndex: 1 => show info+ in dev
  * - change based on NODE_ENV if you like
  */
-const defaultLevel = process.env.NODE_ENV === "production" ? 3 : 1; // 3 => warn+ in prod
+const defaultLevel = process.env.NODE_ENV === "production" ? 3 : 0; // 3 => warn+ in prod
 const consolaReporter = new ConsolaReporter(consola);
 // const sentryReporter = new SentryReporter();
 

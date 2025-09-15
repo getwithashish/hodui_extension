@@ -21,13 +21,24 @@ export interface LayoutMountResult {
   layoutId?: string;
 }
 
+export enum LayoutAction {
+  MOUNT = "MOUNT_LAYOUT",
+  UNMOUNT = "UNMOUNT_LAYOUT",
+  TOGGLE = "TOGGLE_LAYOUT",
+  SWITCH = "SWITCH_LAYOUT",
+  GET_CURRENT = "GET_CURRENT_LAYOUT",
+}
+
 export interface LayoutContentScriptMessage {
-  action: string;
+  type: string;
+  action: LayoutAction;
   layoutId: string;
 }
 
 export interface LayoutManager {
-  mount(layoutId: string): Promise<{ success: boolean; message: string | null }>;
+  mount(
+    layoutId: string
+  ): Promise<{ success: boolean; message: string | null }>;
   unmount(layoutId: string): { success: boolean; message: string | null };
   isMounted(layoutId: string): boolean;
   getCurrentLayout(): string | null;
