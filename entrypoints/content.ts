@@ -1,9 +1,9 @@
-import { UniversalLayoutManager } from "@/services/layout/layout-manager";
-import { LayoutMessageHandler } from "@/services/layout/layout-message-handler";
 import "@/assets/tailwind.css";
 import logger from "@/loggers";
+import { ExtractorFactory } from "@/services/extractors/extractor-factory";
+import { UniversalLayoutManager } from "@/services/layout/layout-manager";
+import { LayoutMessageHandler } from "@/services/layout/layout-message-handler";
 import { ContentScriptMessage, MessageType } from "@/types/common";
-import extractContentWithHTMLTags from "@/services/extractors/html-extractor";
 
 export default defineContentScript({
   matches: ["<all_urls>"],
@@ -31,7 +31,9 @@ export default defineContentScript({
               const bodyText = document.body.innerText;
               const html = document.documentElement.outerHTML;
 
-              const orderedContent = extractContentWithHTMLTags();
+              // const orderedContent = extractContentWithHTMLTags();
+              const htmlExtractor = ExtractorFactory.getExtractor("html");
+              const orderedContent = htmlExtractor.extract();
               logger.debug("Extracted Data: ", orderedContent);
 
               logger.warn("Body Text", bodyText);

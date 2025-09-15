@@ -6,6 +6,15 @@ import {
 import { UniversalLayoutManager } from "./layout-manager";
 import logger from "@/loggers";
 
+/**
+ * Handles incoming messages related to layout management from content scripts.
+ *
+ * This class acts as a bridge between the content script and the layout manager,
+ * processing messages to mount, unmount, toggle, switch, or retrieve the current layout.
+ *
+ * @class LayoutMessageHandler
+ * @memberof module:services/layout
+ */
 export class LayoutMessageHandler {
   private readonly layoutManager: UniversalLayoutManager;
 
@@ -15,6 +24,16 @@ export class LayoutMessageHandler {
     logger.debug("LayoutMessageHandler initialized");
   }
 
+  /**
+   * Handles incoming layout messages from content scripts and processes them based on the action.
+   *
+   * @param request - The incoming message containing the layout action and related data
+   * @param sender - The sender of the message (browser runtime message sender)
+   * @param sendResponse - Callback function to send the response back to the content script
+   * @returns Promise that resolves to true when the response is sent synchronously, false otherwise
+   *
+   * @throws Will send an error response if any unhandled exception occurs during processing
+   */
   async handle(
     request: LayoutContentScriptMessage,
     sender: Browser.runtime.MessageSender,

@@ -1,6 +1,25 @@
 import { LogLevel, Reporter } from "@/types/logger";
 import { Logger } from "wxt";
 
+/**
+ * A flexible logger implementation that adheres to WXT's Logger interface,
+ * supporting multiple log levels and configurable reporters.
+ *
+ * The logger uses a numeric threshold (`levelIndex`) to control which logs
+ * are emitted. Log levels follow this priority order:
+ * `debug` (0) < `info` (1) < `success` (2) < `warn` (3) < `error` (4) < `fatal` (5).
+ *
+ * Each log entry is processed by one or more `Reporter` instances, which
+ * determine how the message is ultimately displayed or persisted.
+ *
+ * @example
+ * const logger = new ConsolaLogger([new ConsoleReporter()], 1); // info level and above
+ * logger.info("This will be logged");
+ * logger.debug("This will be ignored");
+ *
+ * @see {@link LogLevel} for available log levels
+ * @see {@link Reporter} for implementing custom log handlers
+ */
 export class ConsolaLogger implements Logger {
   // numeric threshold used to filter logs.
   // 0 => debug and above, 1 => info+, 2 => success+, 3 => warn+, 4 => error+, 5 => fatal only

@@ -5,6 +5,19 @@ import { LayoutConfig, LayoutManager } from "@/types/layout";
 import { layoutRegistry } from "@/registries/layout-registry";
 import logger from "@/loggers";
 
+/**
+ *
+ * A layout manager class responsible for mounting, unmounting, and managing
+ * layouts within a content script environment. It ensures only one layout
+ * is active at a time, handles domain restrictions, and interfaces with
+ * React to render layout components inside isolated shadow DOM roots.
+ *
+ * Responsibilities:
+ * - Mount and unmount layouts by ID
+ * - Enforce domain-based layout restrictions
+ * - Render React components within a shadow DOM container
+ * - Manage layout lifecycle and state
+ */
 export class UniversalLayoutManager implements LayoutManager {
   private layoutInstances: Map<
     string,
