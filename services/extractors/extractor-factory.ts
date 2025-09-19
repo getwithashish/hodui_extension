@@ -1,4 +1,4 @@
-import logger from "@/loggers";
+import logger from "@/lib/loggers";
 import { createHTMLExtractor } from "@/services/extractors/html/html-extractor";
 import { ContentExtractor } from "@/types/extractor";
 

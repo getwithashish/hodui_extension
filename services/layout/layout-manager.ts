@@ -3,7 +3,7 @@ import ReactDOM from "react-dom/client";
 import { ContentScriptContext } from "#imports";
 import { LayoutConfig, LayoutManager } from "@/types/layout";
 import { layoutRegistry } from "@/registries/layout-registry";
-import logger from "@/loggers";
+import logger from "@/lib/loggers";
 
 /**
  *

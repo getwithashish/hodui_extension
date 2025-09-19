@@ -1,4 +1,4 @@
-import logger from "@/loggers";
+import logger from "@/lib/loggers";
 import { ContentScriptMessage, MountResult } from "@/types/common";
 import { browser } from "wxt/browser";
 

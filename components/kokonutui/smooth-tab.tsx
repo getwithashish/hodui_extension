@@ -415,11 +415,11 @@ export default function SmoothTab({
                 />
 
                 <div className="grid grid-cols-4 w-full gap-1 relative z-[2]">
-                    {items.map((item) => {
+                    {items.map((item, index) => {
                         const isSelected = selected === item.id;
                         return (
                             <motion.button
-                                key={item.id}
+                                key={index}
                                 ref={(el) => {
                                     if (el) buttonRefs.current.set(item.id, el);
                                     else buttonRefs.current.delete(item.id);

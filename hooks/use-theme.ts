@@ -1,4 +1,4 @@
-import logger from "@/loggers";
+import logger from "@/lib/loggers";
 
 export const useExtensionTheme = () => {
   const { theme, setTheme } = useTheme();

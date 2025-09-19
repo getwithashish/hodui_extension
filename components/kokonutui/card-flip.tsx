@@ -134,7 +134,7 @@ export default function CardFlip({
             <div className="space-y-2">
               {features.map((feature, index) => (
                 <div
-                  key={feature}
+                  key={index}
                   className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300 transition-all duration-500"
                   style={{
                     transform: isFlipped

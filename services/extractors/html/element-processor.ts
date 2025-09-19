@@ -1,4 +1,4 @@
-import logger from "@/loggers";
+import logger from "@/lib/loggers";
 import { TextExtractor } from "@/services/extractors/html/text-extractor";
 import { ElementExtractor, VisibilityChecker } from "@/types/extractor";
 

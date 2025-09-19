@@ -1,4 +1,4 @@
-import logger from "@/loggers";
+import logger from "@/lib/loggers";
 import { ElementProcessor } from "@/services/extractors/html/element-processor";
 import { AnchorExtractor } from "@/services/extractors/html/html-element-extractors/anchor-extractor";
 import { AudioExtractor } from "@/services/extractors/html/html-element-extractors/audio-extractor";

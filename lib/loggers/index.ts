@@ -1,6 +1,6 @@
 import consola from "consola";
-import { ConsolaLogger } from "@/loggers/consola-logger";
-import ConsolaReporter from "@/loggers/reporter/consola-reporter";
+import { ConsolaLogger } from "@/lib/loggers/consola-logger";
+import ConsolaReporter from "@/lib/loggers/reporter/consola-reporter";
 
 /**
  * Create and export a default logger instance

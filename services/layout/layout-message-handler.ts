@@ -4,7 +4,7 @@ import {
   LayoutMountResult,
 } from "@/types/layout";
 import { UniversalLayoutManager } from "./layout-manager";
-import logger from "@/loggers";
+import logger from "@/lib/loggers";
 
 /**
  * Handles incoming messages related to layout management from content scripts.

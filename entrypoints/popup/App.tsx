@@ -1,14 +1,17 @@
-import React from 'react';
+import React from "react";
 
-import ParticleButton from '@/components/kokonutui/particle-button';
-import { ThemeToggleButton, useThemeTransition } from '@/components/ui/theme-toggle-button';
-import { useExtensionTheme } from '@/hooks/use-theme';
-import { useActiveTabMessenger } from '@/hooks/use-active-tab-messenger';
-import { useState } from 'react';
-import logger from '@/loggers';
-import { LayoutAction } from '@/types/layout';
-import { MessageType } from '@/types/common';
-import './App.css';
+import ParticleButton from "@/components/kokonutui/particle-button";
+import {
+  ThemeToggleButton,
+  useThemeTransition,
+} from "@/components/ui/theme-toggle-button";
+import { useExtensionTheme } from "@/hooks/use-theme";
+import { useActiveTabMessenger } from "@/hooks/use-active-tab-messenger";
+import { useState } from "react";
+import logger from "@/lib/loggers";
+import { LayoutAction } from "@/types/layout";
+import { MessageType } from "@/types/common";
+import "./App.css";
 
 function App() {
   const { theme, toggleTheme } = useExtensionTheme();
@@ -24,25 +27,33 @@ function App() {
 
   const handleComponentButtonClick = async () => {
     try {
-      const success = await sendMessage({ type: MessageType.LAYOUT, action: LayoutAction.MOUNT, layoutId: 'kokonut' });
+      const success = await sendMessage({
+        type: MessageType.LAYOUT,
+        action: LayoutAction.MOUNT,
+        layoutId: "kokonut",
+      });
 
       if (success) {
         setIsMounted(true);
       }
     } catch (error) {
-      logger.error('Failed to mount component:', error);
+      logger.error("Failed to mount component:", error);
     }
   };
 
   const handleGenerationButtonClick = async () => {
     try {
-      const success = await sendMessage({ type: MessageType.GEN_LAYOUT, action: LayoutAction.MOUNT, layoutId: 'kokonut' });
+      const success = await sendMessage({
+        type: MessageType.GEN_LAYOUT,
+        action: LayoutAction.MOUNT,
+        layoutId: "kokonut",
+      });
 
       if (success) {
         setIsMounted(true);
       }
     } catch (error) {
-      logger.error('Failed to mount component:', error);
+      logger.error("Failed to mount component:", error);
     }
   };
 
@@ -57,16 +68,14 @@ function App() {
       </div>
 
       <ParticleButton onClick={handleComponentButtonClick}>
-        {isMounted ? 'Component Mounted' : 'Mount Component'}
+        {isMounted ? "Component Mounted" : "Mount Component"}
       </ParticleButton>
 
       <ParticleButton onClick={handleGenerationButtonClick}>
-        {isMounted ? 'Generated' : 'Generate'}
+        {isMounted ? "Generated" : "Generate"}
       </ParticleButton>
 
-      <p className="read-the-docs">
-        &copy; 2025 YAHodu. All rights reserved.
-      </p>
+      <p className="read-the-docs">&copy; 2025 YAHodu. All rights reserved.</p>
     </>
   );
 }

@@ -160,8 +160,8 @@ const DetailedActivityInfo = () => {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.3 }}
         >
-            {activities.map((activity) => (
-                <motion.div key={activity.label} className="flex flex-col">
+            {activities.map((activity, index) => (
+                <motion.div key={index} className="flex flex-col">
                     <span className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
                         {activity.label}
                     </span>
@@ -209,7 +209,7 @@ export default function AppleActivityCard({
                     <div className="relative w-[180px] h-[180px]">
                         {activities.map((activity, index) => (
                             <CircleProgress
-                                key={activity.label}
+                                key={index}
                                 data={activity}
                                 index={index}
                             />

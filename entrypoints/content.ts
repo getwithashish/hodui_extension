@@ -1,5 +1,5 @@
 import "@/assets/tailwind.css";
-import logger from "@/loggers";
+import logger from "@/lib/loggers";
 import { ExtractorFactory } from "@/services/extractors/extractor-factory";
 import { UniversalLayoutManager } from "@/services/layout/layout-manager";
 import { LayoutMessageHandler } from "@/services/layout/layout-message-handler";
@@ -19,7 +19,7 @@ export default defineContentScript({
 
     // Set up message listener
     browser.runtime.onMessage.addListener(
-      (request: ContentScriptMessage, sender, sendResponse) => {
+      async (request: ContentScriptMessage, sender, sendResponse) => {
         try {
           switch (request?.type) {
             case MessageType.LAYOUT: {
@@ -38,6 +38,7 @@ export default defineContentScript({
 
               logger.warn("Body Text", bodyText);
               logger.warn("HTML", html);
+
               return true;
             }
 
