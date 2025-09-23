@@ -57,6 +57,38 @@ function App() {
     }
   };
 
+  const handleAnimationButtonClick = async () => {
+    try {
+      const success = await sendMessage({
+        type: MessageType.ANIMATE_ELEMENTS,
+        action: LayoutAction.MOUNT,
+        layoutId: "kokonut",
+      });
+
+      if (success) {
+        setIsMounted(true);
+      }
+    } catch (error) {
+      logger.error("Failed to mount component:", error);
+    }
+  };
+
+  const handleAnimationResetButtonClick = async () => {
+    try {
+      const success = await sendMessage({
+        type: MessageType.ANIMATE_ELEMENTS_BACK,
+        action: LayoutAction.MOUNT,
+        layoutId: "kokonut",
+      });
+
+      if (success) {
+        setIsMounted(true);
+      }
+    } catch (error) {
+      logger.error("Failed to mount component:", error);
+    }
+  };
+
   return (
     <>
       <div>
@@ -73,6 +105,14 @@ function App() {
 
       <ParticleButton onClick={handleGenerationButtonClick}>
         {isMounted ? "Generated" : "Generate"}
+      </ParticleButton>
+
+      <ParticleButton onClick={handleAnimationButtonClick}>
+        Animate
+      </ParticleButton>
+
+      <ParticleButton onClick={handleAnimationResetButtonClick}>
+        Animate Back
       </ParticleButton>
 
       <p className="read-the-docs">&copy; 2025 YAHodu. All rights reserved.</p>

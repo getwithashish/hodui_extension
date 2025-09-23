@@ -11,9 +11,7 @@ To add components using shadcn cli, you need to vite.config.ts, just to inform s
 Added theme support in vite using: [Theme in Vite](https://ui.shadcn.com/docs/dark-mode/vite)
 Used a button from shadcn instead.
 
-
 Have a look at this when UI styling issue comes: [Blog](https://aabidk.dev/blog/building-modern-cross-browser-web-extensions-content-scripts-and-ui/)
-
 
 For bumping versions:
 `npm version patch`
@@ -23,3 +21,8 @@ For bumping versions:
 OpenTelemetry would be used along with `consola` logging. So, skipping the inclusion of detailed structured data in logs.
 
 Set `NODE_ENV` as `production` on production environment
+
+## TODO
+
+- Make i18n compatible
+- Map codes from backend to translation messages

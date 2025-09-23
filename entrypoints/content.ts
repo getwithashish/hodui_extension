@@ -4,6 +4,7 @@ import { ExtractorFactory } from "@/services/extractors/extractor-factory";
 import { UniversalLayoutManager } from "@/services/layout/layout-manager";
 import { LayoutMessageHandler } from "@/services/layout/layout-message-handler";
 import { ContentScriptMessage, MessageType } from "@/types/common";
+import { contentAnimator } from "@/utils/animator";
 
 export default defineContentScript({
   matches: ["<all_urls>"],
@@ -11,7 +12,7 @@ export default defineContentScript({
   cssInjectionMode: "ui",
 
   async main(ctx) {
-    logger.log("Content script initialized");
+    logger.debug("Content script initialized");
 
     // Initialize services
     const layoutManager = new UniversalLayoutManager(ctx);
@@ -39,6 +40,20 @@ export default defineContentScript({
               logger.warn("Body Text", bodyText);
               logger.warn("HTML", html);
 
+              return true;
+            }
+
+            case MessageType.ANIMATE_ELEMENTS: {
+              // await elementAnimator.animateElementsOut("scale");
+              await contentAnimator.animateElementsOut("scale");
+              sendResponse({ success: true });
+              return true;
+            }
+
+            case MessageType.ANIMATE_ELEMENTS_BACK: {
+              // await elementAnimator.animateElementsOut("scale");
+              await contentAnimator.resetAnimations();
+              sendResponse({ success: true });
               return true;
             }
 
