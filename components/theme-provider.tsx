@@ -1,58 +1,70 @@
-"use client"
+"use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react"
+import { useActiveTabMessenger } from "@/hooks/use-active-tab-messenger";
+import { Theme, ThemeContextValue } from "@/types/theme";
+import { StorageKey } from "@/types/common";
+import React, { createContext, useEffect, useState } from "react";
 
-type Theme = "light" | "dark"
-
-interface ThemeContextValue {
-  theme: Theme
-  setTheme: (theme: Theme) => void
-  toggleTheme: () => void
-}
-
-const ThemeContext = createContext<ThemeContextValue | undefined>(undefined)
+export const ThemeContext = createContext<ThemeContextValue | undefined>(
+  undefined
+);
 
 export const ThemeProvider = ({
   children,
-  defaultTheme = "light",
-  storageKey = "vite-ui-theme",
+  defaultTheme = "dark",
 }: {
-  children: React.ReactNode
-  defaultTheme?: Theme
-  storageKey?: string
+  children: React.ReactNode;
+  defaultTheme?: Theme;
 }) => {
-  const [theme, setThemeState] = useState<Theme>(defaultTheme)
+  const [theme, setThemeState] = useState<Theme>(defaultTheme);
+  const { sendMessage } = useActiveTabMessenger();
 
-  // Load from localStorage on first mount
+  // Load from extension storage on first mount
   useEffect(() => {
-    const saved = localStorage.getItem(storageKey) as Theme | null
-    if (saved) {
-      setThemeState(saved)
-    }
-  }, [storageKey])
+    const loadTheme = async () => {
+      const saved = await ExtensionStorage.getWithDefault(
+        StorageKey.THEME,
+        defaultTheme
+      );
+      setThemeState(saved);
+    };
 
-  // Apply theme to <html> and save to localStorage
+    loadTheme();
+
+    // Listen for theme changes from other extension contexts
+    const cleanup = ExtensionStorage.onChange<Theme>(
+      StorageKey.THEME,
+      (changes) => {
+        if (changes[StorageKey.THEME]?.newValue) {
+          setThemeState(changes[StorageKey.THEME].newValue);
+        }
+      }
+    );
+
+    return cleanup;
+  }, [defaultTheme]);
+
+  // Apply theme to <html> and send message to content script
   useEffect(() => {
-    const root = document.documentElement
-    root.classList.remove("light", "dark")
-    root.classList.add(theme)
-    localStorage.setItem(storageKey, theme)
-  }, [theme, storageKey])
+    const root = document.documentElement;
+    root.classList.remove("light", "dark");
+    root.classList.add(theme);
+  }, [theme, sendMessage]);
 
-  const setTheme = (t: Theme) => setThemeState(t)
-  const toggleTheme = () =>
-    setThemeState(prev => (prev === "dark" ? "light" : "dark"))
+  const setTheme = async (t: Theme) => {
+    setThemeState(t);
+    await ExtensionStorage.set(StorageKey.THEME, t);
+  };
+
+  const toggleTheme = async () => {
+    const newTheme = theme === "dark" ? "light" : "dark";
+    setThemeState(newTheme);
+    await ExtensionStorage.set(StorageKey.THEME, newTheme);
+  };
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
-  )
-}
-
-// Hook for easy usage
-export const useTheme = () => {
-  const ctx = useContext(ThemeContext)
-  if (!ctx) throw new Error("useTheme must be used within ThemeProvider")
-  return ctx
-}
+  );
+};

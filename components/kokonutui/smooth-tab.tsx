@@ -87,7 +87,7 @@ const DEFAULT_TABS: TabItem[] = [
                 </div>
                 <div className="p-6 h-full relative flex flex-col">
                     <div className="space-y-2">
-                        <h3 className="text-2xl font-semibold tracking-tight [text-shadow:_0_1px_1px_rgb(0_0_0_/_10%)]">
+                        <h3 className="text-2xl font-semibold tracking-tight [text-shadow:_0_1px_1px_rgb(0_0_0_/_10%)] dark:text-white">
                             Models
                         </h3>
                         <p className="text-sm text-black/50 dark:text-white/50 leading-relaxed max-w-[90%]">
@@ -137,7 +137,7 @@ const DEFAULT_TABS: TabItem[] = [
                 </div>
                 <div className="p-6 h-full relative flex flex-col">
                     <div className="space-y-2">
-                        <h3 className="text-xl font-semibold tracking-tight  [text-shadow:_0_1px_1px_rgb(0_0_0_/_10%)]">
+                        <h3 className="text-xl font-semibold tracking-tight  [text-shadow:_0_1px_1px_rgb(0_0_0_/_10%)] dark:text-white">
                             MCPs
                         </h3>
                         <p className="text-sm text-black/50 dark:text-white/50 leading-relaxed max-w-[90%]">
@@ -187,7 +187,7 @@ const DEFAULT_TABS: TabItem[] = [
                 </div>
                 <div className="p-6 h-full relative flex flex-col">
                     <div className="space-y-2">
-                        <h3 className="text-2xl font-semibold tracking-tight  [text-shadow:_0_1px_1px_rgb(0_0_0_/_10%)]">
+                        <h3 className="text-2xl font-semibold tracking-tight  [text-shadow:_0_1px_1px_rgb(0_0_0_/_10%)] dark:text-white">
                             Agents
                         </h3>
                         <p className="text-sm text-black/50 dark:text-white/50 leading-relaxed max-w-[90%]">
@@ -237,7 +237,7 @@ const DEFAULT_TABS: TabItem[] = [
                 </div>
                 <div className="p-6 h-full relative flex flex-col">
                     <div className="space-y-2">
-                        <h3 className="text-2xl font-semibold tracking-tight [text-shadow:_0_1px_1px_rgb(0_0_0_/_10%)]">
+                        <h3 className="text-2xl font-semibold tracking-tight [text-shadow:_0_1px_1px_rgb(0_0_0_/_10%)] dark:text-white">
                             Users
                         </h3>
                         <p className="text-sm text-black/50 dark:text-white/50 leading-relaxed max-w-[90%]">

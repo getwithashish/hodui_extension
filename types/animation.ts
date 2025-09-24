@@ -1,3 +1,5 @@
+// Animation regarding layout displaying and hiding
+
 export type AnimationType =
   | "fade"
   | "slideLeft"
@@ -25,4 +27,13 @@ export interface LayerTiming {
 export interface AnimationTiming {
   layers: LayerTiming[];
   totalDuration: number;
+}
+
+export enum AnimationMessageType {
+  ANIMATE_ELEMENTS = "ANIMATE_ELEMENTS_MESSAGE",
+  ANIMATE_ELEMENTS_BACK = "ANIMATE_ELEMENTS_BACK_MESSAGE",
+}
+
+export interface AnimationContentScriptMessage {
+  type: AnimationMessageType;
 }

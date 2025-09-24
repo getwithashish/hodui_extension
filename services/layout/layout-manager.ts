@@ -1,21 +1,18 @@
+import { ContentScriptContext } from "#imports";
+import logger from "@/lib/loggers";
+import { layoutRegistry } from "@/registries/layout-registry";
+import { LayoutConfig, LayoutManager } from "@/types/layout";
+import { Theme } from "@/types/theme";
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { ContentScriptContext } from "#imports";
-import { LayoutConfig, LayoutManager } from "@/types/layout";
-import { layoutRegistry } from "@/registries/layout-registry";
-import logger from "@/lib/loggers";
+import { ShadowDomManager } from "./shadow-dom-manager";
+import { ThemeManager } from "./theme-manager";
 
 /**
- *
- * A layout manager class responsible for mounting, unmounting, and managing
- * layouts within a content script environment. It ensures only one layout
- * is active at a time, handles domain restrictions, and interfaces with
- * React to render layout components inside isolated shadow DOM roots.
- *
+ * Main layout manager following Single Responsibility Principle
  * Responsibilities:
- * - Mount and unmount layouts by ID
- * - Enforce domain-based layout restrictions
- * - Render React components within a shadow DOM container
+ * - Orchestrate layout mounting/unmounting
+ * - Coordinate between theme and shadow DOM services
  * - Manage layout lifecycle and state
  */
 export class UniversalLayoutManager implements LayoutManager {
@@ -26,83 +23,87 @@ export class UniversalLayoutManager implements LayoutManager {
   private currentLayoutId: string | null = null;
   private readonly ctx: ContentScriptContext;
 
-  constructor(ctx: ContentScriptContext) {
+  // Dependency injection - following Dependency Inversion Principle
+  private readonly themeManager: ThemeManager;
+  private readonly shadowDomManager: ShadowDomManager;
+
+  constructor(
+    ctx: ContentScriptContext,
+    themeManager?: ThemeManager,
+    shadowDomManager?: ShadowDomManager
+  ) {
     this.ctx = ctx;
+    this.themeManager = themeManager ?? new ThemeManager();
+    this.shadowDomManager = shadowDomManager ?? new ShadowDomManager();
+
+    // Register for theme changes with a simple callback
+    this.themeManager.onThemeChange((theme) => {
+      this.handleThemeChange(theme);
+    });
 
     logger.debug("UniversalLayoutManager Initialized");
+  }
+
+  /**
+   * Handle theme changes
+   */
+  private handleThemeChange(theme: Theme): void {
+    if (this.currentLayoutId) {
+      this.shadowDomManager.applyThemeToShadowContainer(
+        ".hodui-layout-container",
+        theme
+      );
+      logger.debug(`Updated current layout theme to: ${theme}`);
+    }
+  }
+
+  /**
+   * Public method to handle theme changes from external sources
+   */
+  public setTheme(theme: Theme): void {
+    this.themeManager.setTheme(theme);
   }
 
   async mount(
     layoutId: string
   ): Promise<{ success: boolean; message: string | null }> {
-    const config = layoutRegistry[layoutId];
-    if (!config) {
-      logger.warn(`Mount failed: Layout '${layoutId}' not found in registry.`);
-
-      return { success: false, message: "Layout not found" };
-    }
-
-    // Check domain restrictions if specified
-    if (config.allowedDomains && !this.isDomainAllowed(config.allowedDomains)) {
-      logger.warn(
-        `Mount aborted: Layout '${layoutId}' not allowed on domain '${window.location.hostname}'.`
-      );
-
-      return { success: false, message: "Layout not allowed on this domain" };
-    }
-
-    if (this.layoutInstances.has(layoutId)) {
-      logger.warn(`Mount skipped: Layout '${layoutId}' is already mounted.`);
-
-      return { success: false, message: "Layout already mounted" };
-    }
-
-    // Unmount current layout if needed
-    if (this.currentLayoutId) {
-      logger.info(
-        `Unmounting previous layout '${this.currentLayoutId}' before mounting '${layoutId}'.`
-      );
-
-      this.unmount(this.currentLayoutId);
-    }
-
     try {
-      logger.info(`Attempting to mount layout '${layoutId}'.`);
+      // Validate layout exists
+      const config = layoutRegistry[layoutId];
+      if (!config) {
+        const message = `Layout '${layoutId}' not found in registry.`;
+        logger.warn(`Mount failed: ${message}`);
+        return { success: false, message };
+      }
 
-      const layout = await createShadowRootUi(this.ctx, {
-        name: `kokonut-${layoutId}-layout`,
-        position: "overlay",
-        anchor: "body",
-        isolateEvents: ["keydown", "keyup", "keypress", "wheel"],
-        onMount: (container) => this.handleMount(container, config),
-        onRemove: (root) => this.handleRemove(root, layoutId),
-      });
+      // Check if already mounted
+      if (this.isLayoutAlreadyMounted(layoutId)) {
+        const message = `Layout '${layoutId}' is already mounted.`;
+        logger.warn(`Mount skipped: ${message}`);
+        return { success: false, message };
+      }
 
-      layout.mount();
-      this.layoutInstances.set(layoutId, layout);
-      this.currentLayoutId = layoutId;
+      // Unmount current layout if needed
+      await this.unmountCurrentLayoutIfExists(layoutId);
+
+      // Create and mount layout
+      await this.createAndMountLayout(layoutId, config);
 
       logger.success(`Successfully mounted layout '${layoutId}'.`);
-
       return { success: true, message: "Successfully mounted" };
     } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown error";
       logger.error(`Error mounting layout '${layoutId}':`, error);
-
-      return {
-        success: false,
-        message: error instanceof Error ? error.message : "Unknown error",
-      };
+      return { success: false, message };
     }
   }
 
   unmount(layoutId: string): { success: boolean; message: string | null } {
     const layout = this.layoutInstances.get(layoutId);
     if (!layout) {
-      logger.warn(
-        `Unmount failed: Layout '${layoutId}' is not currently mounted.`
-      );
-
-      return { success: false, message: "Layout not mounted" };
+      const message = `Layout '${layoutId}' is not currently mounted.`;
+      logger.warn(`Unmount failed: ${message}`);
+      return { success: false, message };
     }
 
     layout.remove();
@@ -113,78 +114,164 @@ export class UniversalLayoutManager implements LayoutManager {
     }
 
     logger.success(`Successfully unmounted layout '${layoutId}'.`);
-
     return { success: true, message: "Successfully unmounted" };
   }
 
   isMounted(layoutId: string): boolean {
     const mounted = this.layoutInstances.has(layoutId);
-
     logger.debug(`Layout '${layoutId}' isMounted: ${mounted}`);
-
     return mounted;
   }
 
   getCurrentLayout(): string | null {
     logger.debug(`Current layout ID requested: ${this.currentLayoutId}`);
-
     return this.currentLayoutId;
   }
 
-  private isDomainAllowed(allowedDomains: string[]): boolean {
-    const currentDomain = window.location.hostname;
-    const allowed = allowedDomains.some(
-      (domain) =>
-        domain === "*" ||
-        currentDomain === domain ||
-        (domain.startsWith("*") && currentDomain.endsWith(domain.substring(1)))
-    );
+  // Private helper methods (following Single Responsibility Principle)
 
-    logger.debug(
-      `Domain '${currentDomain}' allowed check against [${allowedDomains.join(
-        ", "
-      )}]: ${allowed}`
-    );
-
-    return allowed;
+  private isLayoutAlreadyMounted(layoutId: string): boolean {
+    return this.layoutInstances.has(layoutId);
   }
 
-  private handleMount = (container: HTMLElement, config: LayoutConfig) => {
+  private async unmountCurrentLayoutIfExists(
+    newLayoutId: string
+  ): Promise<void> {
+    if (this.currentLayoutId) {
+      logger.info(
+        `Unmounting previous layout '${this.currentLayoutId}' before mounting '${newLayoutId}'.`
+      );
+      this.unmount(this.currentLayoutId);
+    }
+  }
+
+  private async createAndMountLayout(
+    layoutId: string,
+    config: LayoutConfig
+  ): Promise<void> {
+    logger.debug(
+      `Attempting to mount layout container: hodui-layout-${layoutId}`
+    );
+
+    const container = this.getOrCreateLayoutContainer(layoutId);
+    const layout = await this.createShadowRootLayout(
+      layoutId,
+      config,
+      container
+    );
+
+    layout.mount();
+    this.layoutInstances.set(layoutId, layout);
+    this.currentLayoutId = layoutId;
+  }
+
+  private getOrCreateLayoutContainer(layoutId: string): HTMLElement {
+    let container = document.getElementById(`hodui-layout-${layoutId}`);
+    if (!container) {
+      container = this.shadowDomManager.createLayoutContainer(layoutId);
+      document.body.appendChild(container);
+    }
+    return container;
+  }
+
+  private async createShadowRootLayout(
+    layoutId: string,
+    config: LayoutConfig,
+    container: HTMLElement
+  ) {
+    logger.info(`Attempting to mount layout '${layoutId}'.`);
+
+    return await createShadowRootUi(this.ctx, {
+      name: `kokonut-${layoutId}-layout`,
+      position: "overlay",
+      anchor: container,
+      isolateEvents: ["keydown", "keyup", "keypress", "wheel"],
+      onMount: (container, shadowRoot) => {
+        this.configureShadowRoot(shadowRoot);
+        return this.handleMount(container, config, layoutId);
+      },
+      onRemove: (root) => this.handleRemove(root, layoutId),
+    });
+  }
+
+  private configureShadowRoot(shadowRoot: ShadowRoot | undefined): void {
+    const htmlElement = shadowRoot?.querySelector("html");
+    if (htmlElement) {
+      htmlElement.style.right = "0px";
+      htmlElement.style.bottom = "0px";
+    }
+  }
+
+  private handleMount = (
+    container: HTMLElement,
+    config: LayoutConfig,
+    layoutId: string
+  ): ReactDOM.Root => {
     logger.info(`Starting to mount layout.`);
 
-    const app = document.createElement("div");
-    app.id = config.mountPoint;
-
-    // Apply positioning and sizing
-    const { position, size } = config;
-    app.style.cssText = `
-      position: fixed;
-      ${position.top !== undefined ? `top: ${position.top}px;` : ""}
-      ${position.right !== undefined ? `right: ${position.right}px;` : ""}
-      ${position.bottom !== undefined ? `bottom: ${position.bottom}px;` : ""}
-      ${position.left !== undefined ? `left: ${position.left}px;` : ""}
-      z-index: 999999;
-      ${size?.width ? `width: ${size.width}px;` : ""}
-      ${size?.height ? `height: ${size.height}px;` : ""}
-    `;
-
+    const app = this.createAppElement(config);
     container.appendChild(app);
+
+    // Apply theme once shadow DOM is ready
+    this.applyInitialTheme(layoutId);
+
     const root = ReactDOM.createRoot(app);
-    // root.render(<config.component />);
-
-    logger.debug(`Starting to render layout inside react DOM root: ${config}`);
-
     root.render(React.createElement(config.component));
 
     logger.info("Layout rendered inside react DOM root");
-
     return root;
   };
+
+  private createAppElement(config: LayoutConfig): HTMLElement {
+    const app = document.createElement("div");
+    app.id = config.mountPoint;
+    app.className = "w-full min-h-screen p-5 box-border";
+
+    if (config.size?.width || config.size?.height) {
+      this.applySizeConfiguration(app, config.size);
+    }
+
+    return app;
+  }
+
+  private applySizeConfiguration(
+    app: HTMLElement,
+    size: { width?: number; height?: number }
+  ): void {
+    const styles: string[] = [];
+
+    if (size.width) {
+      styles.push(`max-width: ${size.width}px`);
+      app.className += " mx-auto";
+    }
+
+    if (size.height) {
+      styles.push(`min-height: ${size.height}px`);
+    }
+
+    if (styles.length > 0) {
+      app.style.cssText = styles.join("; ");
+    }
+  }
+
+  private applyInitialTheme(layoutId: string): void {
+    const currentTheme = this.themeManager.getCurrentTheme();
+
+    this.shadowDomManager.whenShadowDomReady(
+      `#hodui-layout-${layoutId}`,
+      (shadowBody) => {
+        this.shadowDomManager.applyThemeToElement(shadowBody, currentTheme);
+        logger.debug(
+          `Applied initial theme '${currentTheme}' to layout '${layoutId}'`
+        );
+      }
+    );
+  }
 
   private handleRemove = (
     root: ReactDOM.Root | undefined,
     layoutId: string
-  ) => {
+  ): void => {
     if (root) {
       root.unmount();
       logger.info(`React root unmounted for layout '${layoutId}'.`);
@@ -195,7 +282,16 @@ export class UniversalLayoutManager implements LayoutManager {
     }
 
     this.layoutInstances.delete(layoutId);
-
     logger.debug(`Layout '${layoutId}' removed from instances map.`);
   };
+
+  /**
+   * Cleanup method
+   */
+  dispose(): void {
+    this.themeManager.offThemeChange();
+    this.layoutInstances.forEach((_, layoutId) => {
+      this.unmount(layoutId);
+    });
+  }
 }

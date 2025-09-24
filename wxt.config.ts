@@ -12,6 +12,7 @@ export default defineConfig({
         matches: ["<all_urls>"], // Adjust matches as needed
       },
     ],
+    permissions: ["storage", "activeTab"],
   },
   vite: () => ({
     plugins: [tailwindcss()],

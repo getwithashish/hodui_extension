@@ -6,6 +6,30 @@ const KokonutLayout = () => {
   return (
     <div className="shadow-lg rounded-lg border bg-background w-full">
       <SmoothTab />
+      <SmoothTab />
+
+      <SmoothTab />
+
+      <SmoothTab />
+
+      <SmoothTab />
+
+      <SmoothTab />
+
+      <SmoothTab />
+
+      <SmoothTab />
+
+      <SmoothTab />
+
+      <SmoothTab />
+
+      <SmoothTab />
+
+      <SmoothTab />
+
+      <SmoothTab />
+
     </div>
   );
 };

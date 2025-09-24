@@ -1,10 +1,10 @@
+import logger from "@/lib/loggers";
 import {
   LayoutAction,
   LayoutContentScriptMessage,
   LayoutMountResult,
 } from "@/types/layout";
 import { UniversalLayoutManager } from "./layout-manager";
-import logger from "@/lib/loggers";
 
 /**
  * Handles incoming messages related to layout management from content scripts.
@@ -45,17 +45,17 @@ export class LayoutMessageHandler {
       switch (request.action) {
         case LayoutAction.MOUNT: {
           if (!request.layoutId) {
-            logger.warn(`Cannot mount layout without layoutId: ${request}`);
+            logger.warn(`Cannot mount layout without layoutId: `, request);
 
             sendResponse({ success: false, message: "layoutId is required" });
             return true;
           }
 
-          logger.info(`Mounting layout: ${request.layoutId}`);
+          logger.info(`Mounting layout: `, request.layoutId);
 
           const mountResult = await this.layoutManager.mount(request.layoutId);
 
-          logger.success(`Mount result for ${request.layoutId}:`, mountResult);
+          logger.success(`Mount result for: `, request.layoutId, mountResult);
 
           sendResponse(mountResult);
           return true;
@@ -63,18 +63,19 @@ export class LayoutMessageHandler {
 
         case LayoutAction.UNMOUNT: {
           if (!request.layoutId) {
-            logger.warn(`Cannot unmount layout without layoutId: ${request}`);
+            logger.warn(`Cannot unmount layout without layoutId: `, request);
 
             sendResponse({ success: false, message: "layoutId is required" });
             return true;
           }
 
-          logger.info(`Unmounting layout: ${request.layoutId}`);
+          logger.info(`Unmounting layout: `, request.layoutId);
 
           const unmountResult = this.layoutManager.unmount(request.layoutId);
 
           logger.success(
-            `Unmount result for ${request.layoutId}:`,
+            `Unmount result for: `,
+            request.layoutId,
             unmountResult
           );
 
@@ -84,7 +85,7 @@ export class LayoutMessageHandler {
 
         case LayoutAction.TOGGLE: {
           if (!request.layoutId) {
-            logger.warn(`Cannot toggle layout without layoutId: ${request}`);
+            logger.warn(`Cannot toggle layout without layoutId: `, request);
 
             sendResponse({ success: false, message: "layoutId is required" });
             return true;
@@ -117,7 +118,7 @@ export class LayoutMessageHandler {
 
         case LayoutAction.SWITCH: {
           if (!request.layoutId) {
-            logger.warn(`Cannot switch layout without layoutId: ${request}`);
+            logger.warn(`Cannot switch layout without layoutId: `, request);
 
             sendResponse({ success: false, message: "layoutId is required" });
             return true;
@@ -133,7 +134,7 @@ export class LayoutMessageHandler {
           );
 
           if (currentLayout) {
-            logger.debug(`Unmounting current layout: ${currentLayout}`);
+            logger.debug(`Unmounting current layout: `, currentLayout);
             this.layoutManager.unmount(currentLayout);
           }
 

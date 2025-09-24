@@ -3,7 +3,10 @@ import logger from "@/lib/loggers";
 import { ExtractorFactory } from "@/services/extractors/extractor-factory";
 import { UniversalLayoutManager } from "@/services/layout/layout-manager";
 import { LayoutMessageHandler } from "@/services/layout/layout-message-handler";
-import { ContentScriptMessage, MessageType } from "@/types/common";
+import { themeManager } from "@/services/layout/theme-manager";
+import { AnimationMessageType } from "@/types/animation";
+import { ContentScriptMessage } from "@/types/common";
+import { LayoutMessageType } from "@/types/layout";
 import { contentAnimator } from "@/utils/animator";
 
 export default defineContentScript({
@@ -15,7 +18,7 @@ export default defineContentScript({
     logger.debug("Content script initialized");
 
     // Initialize services
-    const layoutManager = new UniversalLayoutManager(ctx);
+    const layoutManager = new UniversalLayoutManager(ctx, themeManager);
     const layoutMessageHandler = new LayoutMessageHandler(layoutManager);
 
     // Set up message listener
@@ -23,12 +26,13 @@ export default defineContentScript({
       async (request: ContentScriptMessage, sender, sendResponse) => {
         try {
           switch (request?.type) {
-            case MessageType.LAYOUT: {
+            case LayoutMessageType.LAYOUT: {
+              await contentAnimator.animateElementsOut("scale");
               layoutMessageHandler.handle(request, sender, sendResponse);
               return true; // Required for async response
             }
 
-            case MessageType.GEN_LAYOUT: {
+            case LayoutMessageType.GEN_LAYOUT: {
               const bodyText = document.body.innerText;
               const html = document.documentElement.outerHTML;
 
@@ -43,14 +47,14 @@ export default defineContentScript({
               return true;
             }
 
-            case MessageType.ANIMATE_ELEMENTS: {
+            case AnimationMessageType.ANIMATE_ELEMENTS: {
               // await elementAnimator.animateElementsOut("scale");
               await contentAnimator.animateElementsOut("scale");
               sendResponse({ success: true });
               return true;
             }
 
-            case MessageType.ANIMATE_ELEMENTS_BACK: {
+            case AnimationMessageType.ANIMATE_ELEMENTS_BACK: {
               // await elementAnimator.animateElementsOut("scale");
               await contentAnimator.resetAnimations();
               sendResponse({ success: true });

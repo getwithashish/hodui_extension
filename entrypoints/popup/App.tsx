@@ -1,34 +1,35 @@
 import React from "react";
 
 import ParticleButton from "@/components/kokonutui/particle-button";
-import {
-  ThemeToggleButton,
-  useThemeTransition,
-} from "@/components/ui/theme-toggle-button";
-import { useExtensionTheme } from "@/hooks/use-theme";
+import { ThemeToggleButton } from "@/components/ui/theme-toggle-button";
+import { useThemeTransition } from "@/hooks/use-theme";
 import { useActiveTabMessenger } from "@/hooks/use-active-tab-messenger";
 import { useState } from "react";
 import logger from "@/lib/loggers";
-import { LayoutAction } from "@/types/layout";
-import { MessageType } from "@/types/common";
+import { LayoutAction, LayoutMessageType } from "@/types/layout";
 import "./App.css";
+import { AnimationMessageType } from "@/types/animation";
 
 function App() {
-  const { theme, toggleTheme } = useExtensionTheme();
+  const { theme, toggleTheme } = useTheme();
   const { startTransition } = useThemeTransition();
   const [isMounted, setIsMounted] = useState(false);
   const { sendMessage } = useActiveTabMessenger();
 
-  const handleThemeToggle = () => {
-    startTransition(() => {
-      toggleTheme();
-    });
+  const handleThemeToggle = async () => {
+    try {
+      startTransition(() => {
+        toggleTheme();
+      });
+    } catch (error) {
+      logger.error("Could not change theme: ", error);
+    }
   };
 
   const handleComponentButtonClick = async () => {
     try {
       const success = await sendMessage({
-        type: MessageType.LAYOUT,
+        type: LayoutMessageType.LAYOUT,
         action: LayoutAction.MOUNT,
         layoutId: "kokonut",
       });
@@ -44,7 +45,7 @@ function App() {
   const handleGenerationButtonClick = async () => {
     try {
       const success = await sendMessage({
-        type: MessageType.GEN_LAYOUT,
+        type: LayoutMessageType.GEN_LAYOUT,
         action: LayoutAction.MOUNT,
         layoutId: "kokonut",
       });
@@ -60,9 +61,7 @@ function App() {
   const handleAnimationButtonClick = async () => {
     try {
       const success = await sendMessage({
-        type: MessageType.ANIMATE_ELEMENTS,
-        action: LayoutAction.MOUNT,
-        layoutId: "kokonut",
+        type: AnimationMessageType.ANIMATE_ELEMENTS,
       });
 
       if (success) {
@@ -76,9 +75,7 @@ function App() {
   const handleAnimationResetButtonClick = async () => {
     try {
       const success = await sendMessage({
-        type: MessageType.ANIMATE_ELEMENTS_BACK,
-        action: LayoutAction.MOUNT,
-        layoutId: "kokonut",
+        type: AnimationMessageType.ANIMATE_ELEMENTS_BACK,
       });
 
       if (success) {

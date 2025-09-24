@@ -29,8 +29,13 @@ export enum LayoutAction {
   GET_CURRENT = "GET_CURRENT_LAYOUT",
 }
 
+export enum LayoutMessageType {
+  LAYOUT = "LAYOUT_MESSAGE",
+  GEN_LAYOUT = "GENERATIVE_LAYOUT_MESSAGE",
+}
+
 export interface LayoutContentScriptMessage {
-  type: string;
+  type: LayoutMessageType;
   action: LayoutAction;
   layoutId: string;
 }

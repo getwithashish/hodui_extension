@@ -8,13 +8,13 @@ export const layoutRegistry: Record<string, LayoutConfig> = {
     component: KokonutLayout,
     mountPoint: 'kokonut-layout-root',
     position: { top: 20, right: 20 },
-    size: { width: 400 }
+    // size: { width: 400 }
   },
   'kokonut-apple': {
     id: 'kokonut-apple',
     component: KokonutLayoutSecond,
     mountPoint: 'kokonut-layout-root-second',
     position: { top: 500, right: 20 },
-    size: { width: 400 }
+    // size: { width: 400 }
   }
 };

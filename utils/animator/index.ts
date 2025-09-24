@@ -88,7 +88,7 @@ class ContentAnimator {
     const timing =
       this.animationCalculator.calculateLayeredTiming(layeredElements);
 
-    console.log(
+    logger.log(
       "Animation layers:",
       layeredElements.map((layer, index) => ({
         layerIndex: index,

@@ -1,16 +1,21 @@
-import React from 'react';
+import React from "react";
 
-import ReactDOM from 'react-dom/client';
-import App from '@/entrypoints/popup/App.tsx';
-import { ThemeProvider } from '#imports';
-import '@/entrypoints/popup/style.css';
+import { ThemeProvider } from "#imports";
 import "@/assets/tailwind.css";
+import App from "@/entrypoints/popup/App.tsx";
+import "@/entrypoints/popup/style.css";
+import { StorageKey } from "@/types/common";
+import ReactDOM from "react-dom/client";
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
+    <ThemeProvider
+      defaultTheme={await ExtensionStorage.getWithDefault(
+        StorageKey.THEME,
+        "dark"
+      )}
+    >
       <App />
     </ThemeProvider>
-
-  </React.StrictMode>,
+  </React.StrictMode>
 );

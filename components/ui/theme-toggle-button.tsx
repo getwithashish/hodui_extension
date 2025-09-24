@@ -203,16 +203,3 @@ export const ThemeToggleButton = ({
     </Button>
   );
 };
-
-// Export a helper hook for using with View Transitions API
-export const useThemeTransition = () => {
-  const startTransition = useCallback((updateFn: () => void) => {
-    if ('startViewTransition' in document) {
-      document.startViewTransition(updateFn);
-    } else {
-      updateFn();
-    }
-  }, []);
-
-  return { startTransition };
-};

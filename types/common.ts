@@ -1,19 +1,28 @@
-import { LayoutContentScriptMessage, LayoutMountResult } from "@/types/layout";
+import {
+  AnimationContentScriptMessage,
+  AnimationMessageType,
+} from "@/types/animation";
+import {
+  LayoutContentScriptMessage,
+  LayoutMessageType,
+  LayoutMountResult,
+} from "@/types/layout";
 
 export type MountResult = LayoutMountResult | null;
 
-export type ContentScriptMessage = LayoutContentScriptMessage | null;
+export type MessageType = LayoutMessageType | AnimationMessageType;
 
-export enum MessageType {
-  LAYOUT = "LAYOUT_MESSAGE",
-  GEN_LAYOUT = "GENERATIVE_LAYOUT_MESSAGE",
-  ANIMATE_ELEMENTS = "ANIMATE_ELEMENTS_MESSAGE",
-  ANIMATE_ELEMENTS_BACK = "ANIMATE_ELEMENTS_BACK_MESSAGE",
-}
+export type ContentScriptMessage =
+  | LayoutContentScriptMessage
+  | AnimationContentScriptMessage;
 
 export enum Environments {
   PROD = "production",
   STAGE = "stage",
   DEV = "development",
   TEST = "test",
+}
+
+export enum StorageKey {
+  THEME = "hodui-theme",
 }
