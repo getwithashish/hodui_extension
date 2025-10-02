@@ -1,6 +1,19 @@
-export interface LayoutConfig {
+import React from "react";
+
+import { ShadowRootAIManager } from "@/services/layout/shadow-root-ai-manager";
+import { BackgroundAIContextType } from "@/types/ai";
+import { HoduiDeepPartial } from "@/types/ai/common";
+import { ZodType } from "zod";
+
+export type ComponentType<T = HoduiDeepPartial<unknown>> = React.ComponentType<{
+  componentData: T;
+  isComponentDataLoading: boolean;
+}>;
+
+export interface LayoutConfig<T = HoduiDeepPartial<unknown>> {
   id: string;
-  component: React.ComponentType;
+  component: ComponentType<T>;
+  layoutSchema: ZodType;
   mountPoint: string;
   position: {
     top?: number;
@@ -13,6 +26,17 @@ export interface LayoutConfig {
     height?: number;
   };
   allowedDomains?: string[];
+}
+
+export interface LayoutComponentWrapperProps<T = HoduiDeepPartial<unknown>> {
+  layoutId: string;
+  layoutComponent: ComponentType<T>;
+  layoutSchema: ZodType;
+  shadowRootAIManager: ShadowRootAIManager;
+}
+
+export interface ShadowRootAIContainerProps {
+  onAIReady: (aiInterface: BackgroundAIContextType) => void;
 }
 
 export interface LayoutMountResult {
@@ -40,11 +64,16 @@ export interface LayoutContentScriptMessage {
   layoutId: string;
 }
 
-export interface LayoutManager {
+export interface LayoutManagerInterface {
   mount(
     layoutId: string
   ): Promise<{ success: boolean; message: string | null }>;
   unmount(layoutId: string): { success: boolean; message: string | null };
   isMounted(layoutId: string): boolean;
   getCurrentLayout(): string | null;
+}
+
+export enum HtmlElementIDs {
+  WEBPAGE_SHADOW_AI_MANAGER_ID = "hodui-ai-manager",
+  WEBPAGE_SHADOW_AI_ROOT_ID = "hodui-ai-root",
 }
