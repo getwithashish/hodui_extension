@@ -6,6 +6,7 @@ import App from "@/entrypoints/popup/App.tsx";
 import "@/entrypoints/popup/style.css";
 import { StorageKey } from "@/types/common";
 import ReactDOM from "react-dom/client";
+import { ExtensionStorage } from "@/lib/extension-storage";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

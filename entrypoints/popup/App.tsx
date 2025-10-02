@@ -31,7 +31,7 @@ function App() {
       const success = await sendMessage({
         type: LayoutMessageType.LAYOUT,
         action: LayoutAction.MOUNT,
-        layoutId: "kokonut",
+        layoutId: "wikipedia",
       });
 
       if (success) {

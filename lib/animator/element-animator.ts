@@ -1,7 +1,7 @@
 import logger from "@/lib/loggers";
 import { AnimationType } from "@/types/animation";
-import { AnimationClassProvider } from "@/utils/animator/animation-class-provider";
-import { ElementFilter } from "@/utils/animator/element-filter";
+import { AnimationClassProvider } from "@/lib/animator/animation-class-provider";
+import { ElementFilter } from "@/lib/animator/element-filter";
 
 export class ElementAnimator {
   constructor(

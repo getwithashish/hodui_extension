@@ -1,7 +1,7 @@
 import logger from "@/lib/loggers";
 import { ElementWithDepth } from "@/types/animation";
-import { ElementDepthCalculator } from "@/utils/animator/element-depth-calculator";
-import { ElementFilter } from "@/utils/animator/element-filter";
+import { ElementDepthCalculator } from "@/lib/animator/element-depth-calculator";
+import { ElementFilter } from "@/lib/animator/element-filter";
 
 export class ElementGrouper {
   constructor(

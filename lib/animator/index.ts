@@ -1,11 +1,11 @@
 import logger from "@/lib/loggers";
 import { AnimationType } from "@/types/animation";
-import { AnimationCalculator } from "@/utils/animator/animation-calculator";
-import { AnimationClassProvider } from "@/utils/animator/animation-class-provider";
-import { ElementAnimator } from "@/utils/animator/element-animator";
-import { ElementDepthCalculator } from "@/utils/animator/element-depth-calculator";
-import { ElementFilter } from "@/utils/animator/element-filter";
-import { ElementGrouper } from "@/utils/animator/element-grouper";
+import { AnimationCalculator } from "@/lib/animator/animation-calculator";
+import { AnimationClassProvider } from "@/lib/animator/animation-class-provider";
+import { ElementAnimator } from "@/lib/animator/element-animator";
+import { ElementDepthCalculator } from "@/lib/animator/element-depth-calculator";
+import { ElementFilter } from "@/lib/animator/element-filter";
+import { ElementGrouper } from "@/lib/animator/element-grouper";
 
 class ContentAnimator {
   private elementAnimator: ElementAnimator;

@@ -1,5 +1,5 @@
 import { AnimationTiming, ElementWithDepth } from "@/types/animation";
-import { AnimationClassProvider } from "@/utils/animator/animation-class-provider";
+import { AnimationClassProvider } from "@/lib/animator/animation-class-provider";
 
 export class AnimationCalculator {
   private readonly MIN_ANIMATION_DURATION = 3000;
