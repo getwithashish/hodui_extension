@@ -1,3 +1,5 @@
+import logger from "@/lib/loggers";
+
 export class ElementDepthCalculator {
   getElementDepth(element: Element): number {
     let depth = 0;
@@ -8,6 +10,11 @@ export class ElementDepthCalculator {
       current = current.parentElement;
     }
 
+    logger.debug(
+      `Calculated depth for element ${element.tagName}.${
+        element.className || "no-class"
+      }: ${depth}`
+    );
     return depth;
   }
 }

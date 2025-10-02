@@ -1,34 +1,62 @@
-import { AnimationTiming, ElementWithDepth } from "@/types/animation";
 import { AnimationClassProvider } from "@/lib/animator/animation-class-provider";
+import logger from "@/lib/loggers";
+import { AnimationTiming, ElementWithDepth } from "@/types/animation";
+import { TimingStrategy } from "@/lib/animator/animation-timing-calculator";
 
 export class AnimationCalculator {
   private readonly MIN_ANIMATION_DURATION = 3000;
   private readonly MAX_ANIMATION_DURATION = 5000;
 
-  constructor(private animationClassProvider: AnimationClassProvider) {}
+  constructor(
+    private animationClassProvider: AnimationClassProvider,
+    private timingStrategy: TimingStrategy
+  ) {
+    logger.debug(
+      "AnimationCalculator initialized with MIN_ANIMATION_DURATION:",
+      this.MIN_ANIMATION_DURATION,
+      "MAX_ANIMATION_DURATION:",
+      this.MAX_ANIMATION_DURATION
+    );
+  }
 
   calculateLayeredTiming(
     layeredElements: ElementWithDepth[][]
   ): AnimationTiming {
     const layerCount = layeredElements.length;
-
     const timePerLayer = (this.MAX_ANIMATION_DURATION - 500) / layerCount;
 
+    logger.debug(
+      `Calculating timing for ${layerCount} layers with ${layeredElements.reduce(
+        (sum, layer) => sum + layer.length,
+        0
+      )} total elements`
+    );
+
     const layers = layeredElements.map((layer, layerIndex) => {
-      const animationConfig = this.getAnimationConfig(layerIndex, layerCount);
+      const duration = this.timingStrategy.calculateDuration(
+        layerIndex,
+        layerCount
+      );
       const startTime = layerIndex * (timePerLayer * 0.7);
-      const elementDelay = this.calculateElementDelay(
+      const elementDelay = this.timingStrategy.calculateElementDelay(
         layer.length,
         timePerLayer
       );
 
-      return {
+      const layerTiming = {
         startTime: Math.round(startTime),
         elementDelay: Math.round(elementDelay),
-        animationDuration: animationConfig.duration,
-        animationClass: animationConfig.className,
+        animationDuration: duration,
+        animationClass:
+          this.animationClassProvider.getAnimationClassByDuration(duration),
         elementCount: layer.length,
       };
+
+      logger.debug(
+        `Layer ${layerIndex}: elements=${layer.length}, duration=${duration}ms, startTime=${layerTiming.startTime}ms, elementDelay=${layerTiming.elementDelay}ms`
+      );
+
+      return layerTiming;
     });
 
     const lastLayer = layers[layers.length - 1];
@@ -39,36 +67,15 @@ export class AnimationCalculator {
       this.MAX_ANIMATION_DURATION
     );
 
+    const finalDuration = Math.max(totalDuration, this.MIN_ANIMATION_DURATION);
+
+    logger.info(
+      `Animation timing calculated: total layers=${layers.length}, total duration=${finalDuration}ms`
+    );
+
     return {
       layers,
-      totalDuration: Math.max(totalDuration, this.MIN_ANIMATION_DURATION),
+      totalDuration: finalDuration,
     };
-  }
-
-  private getAnimationConfig(
-    layerIndex: number,
-    layerCount: number
-  ): { duration: number; className: string } {
-    const duration = this.determineDuration(layerIndex, layerCount);
-    return {
-      duration,
-      className:
-        this.animationClassProvider.getAnimationClassByDuration(duration),
-    };
-  }
-
-  private determineDuration(layerIndex: number, layerCount: number): number {
-    if (layerIndex < layerCount / 2) return 300; // Inner layers
-    if (layerIndex === layerCount - 1) return 1200; // Last layer
-    return 600; // Middle layers
-  }
-
-  private calculateElementDelay(
-    elementCount: number,
-    timePerLayer: number
-  ): number {
-    return elementCount > 1
-      ? Math.min(150, (timePerLayer * 0.3) / elementCount)
-      : 0;
   }
 }

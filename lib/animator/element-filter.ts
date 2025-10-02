@@ -2,8 +2,6 @@ export class ElementFilter {
   private animatedElements: Set<Element> = new Set();
 
   isValidElement(element: Element): boolean {
-    // if (this.animatedElements.has(element)) return false;
-
     const skipTags = [
       "SCRIPT",
       "STYLE",

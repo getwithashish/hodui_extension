@@ -3,145 +3,32 @@ import { ElementDepthCalculator } from "@/lib/animator/element-depth-calculator"
 import { ElementFilter } from "@/lib/animator/element-filter";
 import logger from "@/lib/loggers";
 import { AnimationType } from "@/types/animation";
+import { AnimationStyleManager } from "@/lib/animator/animation-style-manager";
 
 export class ElementAnimator {
   private depthCalculator: ElementDepthCalculator;
+  private styleManager: AnimationStyleManager;
 
   constructor(
     private elementFilter: ElementFilter,
     private animationClassProvider: AnimationClassProvider
   ) {
-    this.injectStyles();
+    this.styleManager = new AnimationStyleManager();
+    this.styleManager.injectStyles();
     this.depthCalculator = new ElementDepthCalculator();
+    logger.debug("ElementAnimator initialized");
   }
 
-  private injectStyles() {
-    const styleId = "hodui-animation-styles";
-    if (document.getElementById(styleId)) return;
-
-    const style = document.createElement("style");
-    style.id = styleId;
-    style.textContent = this.getAnimationStyles();
-    document.head.appendChild(style);
-  }
-
-  private getAnimationStyles(): string {
-    return `
-      ${this.getTransitionClasses()}
-      ${this.getExitAnimationClasses()}
-      ${this.getEntranceAnimationClasses()}
-    `;
-  }
-
-  private getTransitionClasses(): string {
-    return `
-      .hodui-animate-fast {
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        transform-origin: center;
-      }
-      
-      .hodui-animate-normal {
-        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        transform-origin: center;
-      }
-      
-      .hodui-animate-slow {
-        transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-        transform-origin: center;
-      }
-      
-      .hodui-animate-very-slow {
-        transition: all 1.2s cubic-bezier(0.4, 0, 0.2, 1);
-        transform-origin: center;
-      }
-    `;
-  }
-
-  private getExitAnimationClasses(): string {
-    return `
-      .hodui-fade-out {
-        opacity: 0 !important;
-        pointer-events: none !important;
-      }
-      
-      .hodui-slide-left {
-        transform: translateX(-100%) !important;
-        opacity: 0 !important;
-      }
-      
-      .hodui-slide-right {
-        transform: translateX(100%) !important;
-        opacity: 0 !important;
-      }
-      
-      .hodui-slide-up {
-        transform: translateY(-100%) !important;
-        opacity: 0 !important;
-      }
-      
-      .hodui-slide-down {
-        transform: translateY(100%) !important;
-        opacity: 0 !important;
-      }
-      
-      .hodui-scale-out {
-        transform: scale(0) !important;
-        opacity: 0 !important;
-      }
-      
-      .hodui-rotate-out {
-        transform: rotate(180deg) scale(0) !important;
-        opacity: 0 !important;
-      }
-    `;
-  }
-
-  private getEntranceAnimationClasses(): string {
-    return `
-      .hodui-fade-in {
-        opacity: 1 !important;
-        pointer-events: auto !important;
-      }
-      
-      .hodui-slide-in-from-left {
-        transform: translateX(0) !important;
-        opacity: 1 !important;
-      }
-      
-      .hodui-slide-in-from-right {
-        transform: translateX(0) !important;
-        opacity: 1 !important;
-      }
-      
-      .hodui-slide-in-from-up {
-        transform: translateY(0) !important;
-        opacity: 1 !important;
-      }
-      
-      .hodui-slide-in-from-down {
-        transform: translateY(0) !important;
-        opacity: 1 !important;
-      }
-      
-      .hodui-scale-in {
-        transform: scale(1) !important;
-        opacity: 1 !important;
-      }
-      
-      .hodui-rotate-in {
-        transform: rotate(0deg) scale(1) !important;
-        opacity: 1 !important;
-      }
-    `;
-  }
-
-  async animateElement(
+  async animateElementUnmounting(
     element: Element,
     animationType: AnimationType,
     animationClass: string,
     depth: number
   ) {
-    if (this.elementFilter.isAlreadyAnimated(element)) return;
+    if (this.elementFilter.isAlreadyAnimated(element)) {
+      logger.debug("Element already animated, skipping:", element.tagName);
+      return;
+    }
 
     this.elementFilter.markAsAnimated(element);
 
@@ -177,7 +64,7 @@ export class ElementAnimator {
     return null;
   }
 
-  async resetAnimations(): Promise<void> {
+  async animateElementMounting(): Promise<void> {
     const animatedElements = document.querySelectorAll(`
       .hodui-animate-fast,
       .hodui-animate-normal,
@@ -192,8 +79,11 @@ export class ElementAnimator {
       .hodui-rotate-out
     `);
 
+    logger.info(`Found ${animatedElements.length} animated elements to reset`);
+
     if (animatedElements.length === 0) {
       this.elementFilter.resetAnimatedElements();
+      logger.debug("No animated elements found, reset completed");
       return;
     }
 
@@ -205,6 +95,8 @@ export class ElementAnimator {
         reverseClass: this.getReverseAnimationClass(element),
       }))
       .filter((item) => item.reverseClass !== null);
+
+    logger.debug(`Processing ${elementsWithDepth.length} elements with reverse animations`);
 
     // Group by depth and sort (shallow depths first)
     const depthGroups = new Map<
@@ -228,6 +120,8 @@ export class ElementAnimator {
     sortedDepths.forEach((depth, index) => {
       const group = depthGroups.get(depth)!;
       const delay = index * 100; // 100ms between layers
+
+      logger.debug(`Scheduling reverse animation for depth ${depth} with ${group.length} elements`);
 
       setTimeout(() => {
         group.forEach(({ element, reverseClass }) => {
@@ -253,6 +147,8 @@ export class ElementAnimator {
     const maxDuration =
       this.getMaxTransitionDuration(animatedElements) +
       sortedDepths.length * 100;
+
+    logger.debug(`Setting reset completion timeout for ${maxDuration}ms`);
 
     return new Promise<void>((resolve) => {
       setTimeout(() => {
@@ -281,7 +177,7 @@ export class ElementAnimator {
         });
 
         this.elementFilter.resetAnimatedElements();
-        logger.info("Animations reset with reverse animation");
+        logger.info("Animations reset with reverse animation completed");
         resolve();
       }, maxDuration);
     });
@@ -301,6 +197,7 @@ export class ElementAnimator {
         maxDuration = Math.max(maxDuration, 1200);
     });
 
+    logger.debug(`Calculated max transition duration: ${maxDuration}ms`);
     return maxDuration + 100; // Add small buffer
   }
 }

@@ -55,13 +55,13 @@ export default defineContentScript({
             }
 
             case AnimationMessageType.ANIMATE_ELEMENTS: {
-              await contentAnimator.animateElementsOut("scale");
+              await contentAnimator.animateUnmounting("scale");
               sendResponse({ success: true });
               return true;
             }
 
             case AnimationMessageType.ANIMATE_ELEMENTS_BACK: {
-              await contentAnimator.resetAnimations();
+              await contentAnimator.animateMounting();
               sendResponse({ success: true });
               return true;
             }

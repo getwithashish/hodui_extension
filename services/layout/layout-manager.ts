@@ -6,10 +6,10 @@ import { LayoutConfig, LayoutManagerInterface } from "@/types/layout";
 import { Theme } from "@/types/theme";
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { BackgroundAIProvider } from "./background-ai-provider";
-import { LayoutThemeManager } from "./layout-theme-manager";
-import { ShadowDomManager } from "./shadow-dom-manager";
-import { ShadowRootAIManager } from "./shadow-root-ai-manager";
+import { LayoutThemeManager } from "@/services/layout/layout-theme-manager";
+import { ShadowDomManager } from "@/services/layout/shadow-dom-manager";
+import { ShadowRootAIManager } from "@/services/layout/shadow-root-ai-manager";
+import { BackgroundAIProvider } from "@/services/layout/background-ai-provider";
 
 export class LayoutManager implements LayoutManagerInterface {
   private layoutInstances: Map<

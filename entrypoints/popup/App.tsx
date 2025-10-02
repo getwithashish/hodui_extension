@@ -30,7 +30,8 @@ function App() {
     try {
       const success = await sendMessage({
         type: LayoutMessageType.LAYOUT,
-        action: LayoutAction.MOUNT,
+        // action: LayoutAction.MOUNT,
+        action: LayoutAction.TOGGLE,
         layoutId: "wikipedia",
       });
 

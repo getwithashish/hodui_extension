@@ -6,33 +6,53 @@ import { ElementAnimator } from "@/lib/animator/element-animator";
 import { ElementDepthCalculator } from "@/lib/animator/element-depth-calculator";
 import { ElementFilter } from "@/lib/animator/element-filter";
 import { ElementGrouper } from "@/lib/animator/element-grouper";
+import {
+  LargeAreaElementSelector,
+  SemanticElementSelector,
+} from "@/lib/animator/element-selector";
+import { LayeredTimingStrategy } from "@/lib/animator/animation-timing-calculator";
 
 class ContentAnimator {
-  private elementAnimator: ElementAnimator;
-  private elementGrouper: ElementGrouper;
-  private animationCalculator: AnimationCalculator;
-  private elementFilter: ElementFilter;
-  private animationClassProvider: AnimationClassProvider;
-  private elementDepthCalculator: ElementDepthCalculator;
+  constructor(
+    private elementAnimator: ElementAnimator,
+    private elementGrouper: ElementGrouper,
+    private animationCalculator: AnimationCalculator
+  ) {}
 
-  constructor() {
-    this.animationClassProvider = new AnimationClassProvider();
-    this.elementFilter = new ElementFilter();
-    this.elementDepthCalculator = new ElementDepthCalculator();
-    this.elementAnimator = new ElementAnimator(
-      this.elementFilter,
-      this.animationClassProvider
+  static create(): ContentAnimator {
+    const animationClassProvider = new AnimationClassProvider();
+    const elementFilter = new ElementFilter();
+    const elementDepthCalculator = new ElementDepthCalculator();
+
+    const elementAnimator = new ElementAnimator(
+      elementFilter,
+      animationClassProvider
     );
-    this.elementGrouper = new ElementGrouper(
-      this.elementDepthCalculator,
-      this.elementFilter
+
+    const selectors = [
+      new LargeAreaElementSelector(elementFilter, elementDepthCalculator),
+      new SemanticElementSelector(elementFilter, elementDepthCalculator),
+    ];
+
+    const elementGrouper = new ElementGrouper(
+      elementDepthCalculator,
+      elementFilter,
+      selectors
     );
-    this.animationCalculator = new AnimationCalculator(
-      this.animationClassProvider
+
+    const animationCalculator = new AnimationCalculator(
+      animationClassProvider,
+      new LayeredTimingStrategy()
+    );
+
+    return new ContentAnimator(
+      elementAnimator,
+      elementGrouper,
+      animationCalculator
     );
   }
 
-  async animateElementsOut(animationType: AnimationType = "scale") {
+  async animateUnmounting(animationType: AnimationType = "scale") {
     const elementsWithDepth =
       this.elementGrouper.getAnimatableElementsWithDepth();
     const layeredElements =
@@ -57,7 +77,7 @@ class ContentAnimator {
           layerTiming.startTime + elementIndex * layerTiming.elementDelay;
 
         setTimeout(() => {
-          this.elementAnimator.animateElement(
+          this.elementAnimator.animateElementUnmounting(
             elementData.element,
             animationType,
             layerTiming.animationClass,
@@ -72,13 +92,12 @@ class ContentAnimator {
     });
   }
 
-  async resetAnimations() {
-    await this.elementAnimator.resetAnimations();
+  async animateMounting() {
+    await this.elementAnimator.animateElementMounting();
   }
 
   /**
    * Debug function to inspect animation layers and timings
-   *
    */
   debugElements() {
     const elementsWithDepth =
@@ -107,4 +126,4 @@ class ContentAnimator {
   }
 }
 
-export const contentAnimator = new ContentAnimator();
+export const contentAnimator = ContentAnimator.create();

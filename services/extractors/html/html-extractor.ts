@@ -16,7 +16,7 @@ import {
   ElementExtractor,
   VisibilityChecker,
 } from "@/types/extractor";
-import { DOMVisibilityChecker } from "./dom-visibility-checker";
+import { DOMVisibilityChecker } from "@/services/extractors/html/dom-visibility-checker";
 
 /**
  * HTMLExtractor is responsible for extracting structured content from HTML documents.

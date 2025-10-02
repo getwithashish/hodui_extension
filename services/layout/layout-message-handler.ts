@@ -52,19 +52,10 @@ export class LayoutMessageHandler {
             return true;
           }
 
+          await contentAnimator.animateUnmounting("scale");
+
           logger.info(`Mounting layout: `, request.layoutId);
 
-          // const mountResult = await this.layoutManager.mount(request.layoutId);
-
-          // const layoutManager = (window as any).layoutManager;
-
-          // const htmlExtractor = ExtractorFactory.getExtractor("html");
-          // const orderedContent = htmlExtractor.extract();
-
-          // layoutManager.prepareAIData(request.layoutId, orderedContent);
-          
-          await contentAnimator.animateElementsOut("scale");
-          
           const mountResult = await this.layoutManager.mount(request.layoutId);
 
           logger.success(`Mount result for: `, request.layoutId, mountResult);
@@ -91,6 +82,8 @@ export class LayoutMessageHandler {
             unmountResult
           );
 
+          await contentAnimator.animateMounting()
+
           sendResponse(unmountResult);
           return true;
         }
@@ -116,8 +109,12 @@ export class LayoutMessageHandler {
 
             logger.debug(`Layout ${request.layoutId} unmounted:`, result);
 
+          await contentAnimator.animateMounting()
+
             sendResponse({ ...result });
           } else {
+            await contentAnimator.animateUnmounting("scale");
+
             const result = await this.layoutManager.mount(request.layoutId);
 
             logger.success(`Layout ${request.layoutId} mounted:`, result);

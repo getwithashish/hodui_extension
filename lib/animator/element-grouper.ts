@@ -1,136 +1,51 @@
-import logger from "@/lib/loggers";
-import { ElementWithDepth } from "@/types/animation";
 import { ElementDepthCalculator } from "@/lib/animator/element-depth-calculator";
 import { ElementFilter } from "@/lib/animator/element-filter";
+import logger from "@/lib/loggers";
+import { ElementWithDepth } from "@/types/animation";
+import { ElementSelector } from "@/lib/animator/element-selector";
 
 export class ElementGrouper {
   constructor(
     private depthCalculator: ElementDepthCalculator,
-    private elementFilter: ElementFilter
-  ) {}
+    private elementFilter: ElementFilter,
+    private selectors: ElementSelector[] = []
+  ) {
+    logger.debug(
+      "ElementGrouper initialized with",
+      selectors.length,
+      "selectors"
+    );
+  }
 
   getAnimatableElementsWithDepth(): ElementWithDepth[] {
     const elements: ElementWithDepth[] = [];
     const processedElements = new Set<Element>();
 
-    this.addLargeAreaElements(elements, processedElements);
-    this.addSemanticElementsWithDepth(elements, processedElements);
-
-    return elements;
-  }
-
-  private addLargeAreaElements(
-    elements: ElementWithDepth[],
-    processedElements: Set<Element>
-  ): void {
-    const allElements = document.querySelectorAll("*");
-
-    allElements.forEach((element) => {
-      if (
-        !this.elementFilter.isValidElement(element) ||
-        processedElements.has(element)
-      )
-        return;
-
-      const rect = element.getBoundingClientRect();
-      const area = rect.width * rect.height;
-      const depth = this.depthCalculator.getElementDepth(element);
-
-      if (area > 2000 && depth <= 10) {
-        this.addValidLargeElement(
-          element,
-          depth,
-          rect,
-          area,
-          elements,
-          processedElements
-        );
-      }
-    });
-  }
-
-  private addValidLargeElement(
-    element: Element,
-    depth: number,
-    rect: DOMRect,
-    area: number,
-    elements: ElementWithDepth[],
-    processedElements: Set<Element>
-  ): void {
-    const hasSelectedChildren = elements.some(
-      (existing) =>
-        element.contains(existing.element) && existing.element !== element
+    logger.debug(
+      "Starting element selection with",
+      this.selectors.length,
+      "selectors"
     );
 
-    if (!hasSelectedChildren || area < 50000) {
-      elements.push({ element, depth, rect, area });
-      processedElements.add(element);
-    }
-  }
-
-  private addSemanticElementsWithDepth(
-    elements: ElementWithDepth[],
-    processedElements: Set<Element>
-  ) {
-    const semanticSelectors = [
-      "header",
-      "nav",
-      "main",
-      "section",
-      "article",
-      "aside",
-      "footer",
-      ".header",
-      ".navigation",
-      ".nav",
-      ".menu",
-      ".sidebar",
-      ".content",
-      ".main",
-      ".footer",
-      ".hero",
-      ".banner",
-      ".card",
-      ".button",
-      "h1",
-      "h2",
-      "h3",
-      "h4",
-      "h5",
-      "h6",
-      "p",
-      "img",
-      "video",
-    ];
-
-    semanticSelectors.forEach((selector) => {
-      try {
-        const found = document.querySelectorAll(selector);
-        found.forEach((element) => {
-          if (
-            !processedElements.has(element) &&
-            this.elementFilter.isValidElement(element)
-          ) {
-            const rect = element.getBoundingClientRect();
-            elements.push({
-              element,
-              depth: this.depthCalculator.getElementDepth(element),
-              rect,
-              area: rect.width * rect.height,
-            });
-            processedElements.add(element);
-            // this.elementFilter.markAsAnimated(element);
-          }
-        });
-      } catch (error) {
-        logger.warn(`Error with selector ${selector}:`, error);
-      }
+    // Use injected selectors instead of hardcoded logic
+    this.selectors.forEach((selector, index) => {
+      logger.debug(`Running selector ${index + 1}/${this.selectors.length}`);
+      const selected = selector.selectElements(processedElements);
+      elements.push(...selected);
+      logger.debug(`Selector ${index + 1} added ${selected.length} elements`);
     });
+
+    logger.info(
+      `Element selection completed. Total elements selected: ${elements.length}`
+    );
+    return elements;
   }
 
   organizeElementsByDepth(
     elementsWithDepth: ElementWithDepth[]
   ): ElementWithDepth[][] {
+    logger.debug(`Organizing ${elementsWithDepth.length} elements by depth`);
+
     const depthGroups = new Map<number, ElementWithDepth[]>();
 
     elementsWithDepth.forEach((elementData) => {
@@ -141,7 +56,10 @@ export class ElementGrouper {
       depthGroups.get(depth)!.push(elementData);
     });
 
+    logger.debug(`Grouped elements into ${depthGroups.size} depth groups`);
+
     const sortedDepths = Array.from(depthGroups.keys()).sort((a, b) => b - a);
+    logger.debug(`Sorted depths (descending): ${sortedDepths.join(", ")}`);
 
     const layers: ElementWithDepth[][] = [];
 
@@ -149,22 +67,38 @@ export class ElementGrouper {
       const elementsAtDepth = depthGroups.get(depth)!;
 
       elementsAtDepth.sort((a, b) => a.area - b.area);
+      logger.debug(
+        `Sorted ${elementsAtDepth.length} elements at depth ${depth} by area`
+      );
 
       layers.push(elementsAtDepth);
     });
+
+    logger.debug(`Created ${layers.length} layers before combination logic`);
 
     if (layers.length > 6) {
       const combinedLayers: ElementWithDepth[][] = [];
       const layersPerGroup = Math.ceil(layers.length / 6);
 
+      logger.debug(
+        `Combining ${layers.length} layers into groups of ${layersPerGroup} to stay under 6 layers`
+      );
+
       for (let i = 0; i < layers.length; i += layersPerGroup) {
         const combinedLayer = layers.slice(i, i + layersPerGroup).flat();
         combinedLayers.push(combinedLayer);
+        logger.debug(
+          `Created combined layer ${combinedLayers.length} with ${combinedLayer.length} elements`
+        );
       }
 
+      logger.info(
+        `Organized elements into ${combinedLayers.length} depth layers (combined from ${layers.length})`
+      );
       return combinedLayers;
     }
 
+    logger.info(`Organized elements into ${layers.length} depth layers`);
     return layers;
   }
 }
