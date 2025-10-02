@@ -26,3 +26,58 @@ Set `NODE_ENV` as `production` on production environment
 
 - Make i18n compatible
 - Map codes from backend to translation messages
+
+Avoid using things like next/link because next framework-related components are not supported in WXT.
+
+
+# Documentation
+
+### The Flow:
+Early: prepareAIData('wikipedia') → Starts AI generation
+Later: 
+mount('wikipedia')
+ → Mounts instantly with current AI data
+Continuous: Layout updates as AI generates more data
+
+```
+HTMLData → AISessionComponent → useObject() → AI API
+                ↓
+         BackgroundAIProvider (manages sessions)
+                ↓
+         MainLayout (subscribes to updates)
+                ↓
+         WikipediaLayout (receives progressive AI data)
+```
+
+```
+// 1. EARLY - Start AI generation (maybe when page loads)
+layoutManager.prepareAIData('wikipedia');
+// → BackgroundAIProvider starts an AISessionComponent
+// → AISessionComponent begins useObject() call
+// → AI starts generating data in background
+
+// 2. USER ACTION - User clicks to mount layout
+await layoutManager.mount('wikipedia');
+// → Creates MainLayout with layoutId='wikipedia'
+// → MainLayout subscribes to existing AI session
+// → Layout appears INSTANTLY with whatever AI data exists
+// → Layout continues updating as AI generates more data
+```
+
+
+```
+const { object: layoutObject, submit } = useObject({
+    api: "http://localhost:4000/api/layout/generate",
+    // schema,
+    schema: wikipediaPageSchema,
+    onFinish: (result) => {
+      logger.debug(`[${layoutId}] useObject finished:`, result);
+      logger.debug(`[${layoutId}] useObject Object:`, layoutObject);
+    },
+    onError: (error) => {
+      logger.error(`[${layoutId}] useObject error:`, error);
+    },
+  });
+```
+When I use `const { object: layoutObject, submit, isLoading, error } = useObject({`,
+the `object` does not get valid stream data. It is showing as `undefined`.

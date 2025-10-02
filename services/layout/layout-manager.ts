@@ -1,21 +1,17 @@
 import { ContentScriptContext } from "#imports";
+import { LayoutComponentWrapper } from "@/components/layout-component-wrapper";
 import logger from "@/lib/loggers";
 import { layoutRegistry } from "@/registries/layout-registry";
-import { LayoutConfig, LayoutManager } from "@/types/layout";
+import { LayoutConfig, LayoutManagerInterface } from "@/types/layout";
 import { Theme } from "@/types/theme";
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { BackgroundAIProvider } from "./background-ai-provider";
+import { LayoutThemeManager } from "./layout-theme-manager";
 import { ShadowDomManager } from "./shadow-dom-manager";
-import { ThemeManager } from "./theme-manager";
+import { ShadowRootAIManager } from "./shadow-root-ai-manager";
 
-/**
- * Main layout manager following Single Responsibility Principle
- * Responsibilities:
- * - Orchestrate layout mounting/unmounting
- * - Coordinate between theme and shadow DOM services
- * - Manage layout lifecycle and state
- */
-export class UniversalLayoutManager implements LayoutManager {
+export class LayoutManager implements LayoutManagerInterface {
   private layoutInstances: Map<
     string,
     ShadowRootContentScriptUi<ReactDOM.Root>
@@ -23,20 +19,24 @@ export class UniversalLayoutManager implements LayoutManager {
   private currentLayoutId: string | null = null;
   private readonly ctx: ContentScriptContext;
 
-  // Dependency injection - following Dependency Inversion Principle
-  private readonly themeManager: ThemeManager;
+  // Dependency injection
+  private readonly themeManager: LayoutThemeManager;
   private readonly shadowDomManager: ShadowDomManager;
+
+  private readonly shadowRootAIManager: ShadowRootAIManager;
 
   constructor(
     ctx: ContentScriptContext,
-    themeManager?: ThemeManager,
-    shadowDomManager?: ShadowDomManager
+    themeManager?: LayoutThemeManager,
+    shadowDomManager?: ShadowDomManager,
+    shadowRootAIManager?: ShadowRootAIManager
   ) {
     this.ctx = ctx;
-    this.themeManager = themeManager ?? new ThemeManager();
+    this.themeManager = themeManager ?? new LayoutThemeManager();
     this.shadowDomManager = shadowDomManager ?? new ShadowDomManager();
+    this.shadowRootAIManager = shadowRootAIManager!;
 
-    // Register for theme changes with a simple callback
+    // Register for theme changes
     this.themeManager.onThemeChange((theme) => {
       this.handleThemeChange(theme);
     });
@@ -68,7 +68,6 @@ export class UniversalLayoutManager implements LayoutManager {
     layoutId: string
   ): Promise<{ success: boolean; message: string | null }> {
     try {
-      // Validate layout exists
       const config = layoutRegistry[layoutId];
       if (!config) {
         const message = `Layout '${layoutId}' not found in registry.`;
@@ -76,17 +75,13 @@ export class UniversalLayoutManager implements LayoutManager {
         return { success: false, message };
       }
 
-      // Check if already mounted
       if (this.isLayoutAlreadyMounted(layoutId)) {
         const message = `Layout '${layoutId}' is already mounted.`;
         logger.warn(`Mount skipped: ${message}`);
         return { success: false, message };
       }
 
-      // Unmount current layout if needed
       await this.unmountCurrentLayoutIfExists(layoutId);
-
-      // Create and mount layout
       await this.createAndMountLayout(layoutId, config);
 
       logger.success(`Successfully mounted layout '${layoutId}'.`);
@@ -128,7 +123,7 @@ export class UniversalLayoutManager implements LayoutManager {
     return this.currentLayoutId;
   }
 
-  // Private helper methods (following Single Responsibility Principle)
+  // Private helper methods
 
   private isLayoutAlreadyMounted(layoutId: string): boolean {
     return this.layoutInstances.has(layoutId);
@@ -216,7 +211,16 @@ export class UniversalLayoutManager implements LayoutManager {
     this.applyInitialTheme(layoutId);
 
     const root = ReactDOM.createRoot(app);
-    root.render(React.createElement(config.component));
+
+    // Create component with layout data
+    // const component = this.createLayoutComponent(config, layoutId);
+
+    const component = React.createElement(
+      BackgroundAIProvider,
+      null,
+      this.createLayoutComponent(config, layoutId)
+    );
+    root.render(component);
 
     logger.info("Layout rendered inside react DOM root");
     return root;
@@ -252,6 +256,15 @@ export class UniversalLayoutManager implements LayoutManager {
     if (styles.length > 0) {
       app.style.cssText = styles.join("; ");
     }
+  }
+
+  private createLayoutComponent(config: LayoutConfig, layoutId: string) {
+    return React.createElement(LayoutComponentWrapper, {
+      layoutId: layoutId,
+      layoutComponent: config.component,
+      layoutSchema: config.layoutSchema,
+      shadowRootAIManager: this.shadowRootAIManager,
+    });
   }
 
   private applyInitialTheme(layoutId: string): void {

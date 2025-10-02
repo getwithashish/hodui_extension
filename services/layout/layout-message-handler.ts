@@ -4,7 +4,8 @@ import {
   LayoutContentScriptMessage,
   LayoutMountResult,
 } from "@/types/layout";
-import { UniversalLayoutManager } from "./layout-manager";
+import { LayoutManager } from "@/services/layout/layout-manager";
+import { contentAnimator } from "@/lib/animator";
 
 /**
  * Handles incoming messages related to layout management from content scripts.
@@ -16,9 +17,9 @@ import { UniversalLayoutManager } from "./layout-manager";
  * @memberof module:services/layout
  */
 export class LayoutMessageHandler {
-  private readonly layoutManager: UniversalLayoutManager;
+  private readonly layoutManager: LayoutManager;
 
-  constructor(layoutManager: UniversalLayoutManager) {
+  constructor(layoutManager: LayoutManager) {
     this.layoutManager = layoutManager;
 
     logger.debug("LayoutMessageHandler initialized");
@@ -53,6 +54,17 @@ export class LayoutMessageHandler {
 
           logger.info(`Mounting layout: `, request.layoutId);
 
+          // const mountResult = await this.layoutManager.mount(request.layoutId);
+
+          // const layoutManager = (window as any).layoutManager;
+
+          // const htmlExtractor = ExtractorFactory.getExtractor("html");
+          // const orderedContent = htmlExtractor.extract();
+
+          // layoutManager.prepareAIData(request.layoutId, orderedContent);
+          
+          await contentAnimator.animateElementsOut("scale");
+          
           const mountResult = await this.layoutManager.mount(request.layoutId);
 
           logger.success(`Mount result for: `, request.layoutId, mountResult);

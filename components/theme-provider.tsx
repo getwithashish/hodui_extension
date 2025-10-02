@@ -4,6 +4,7 @@ import { useActiveTabMessenger } from "@/hooks/use-active-tab-messenger";
 import { Theme, ThemeContextValue } from "@/types/theme";
 import { StorageKey } from "@/types/common";
 import React, { createContext, useEffect, useState } from "react";
+import { ExtensionStorage } from "@/lib/extension-storage";
 
 export const ThemeContext = createContext<ThemeContextValue | undefined>(
   undefined

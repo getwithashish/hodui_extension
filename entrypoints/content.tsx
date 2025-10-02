@@ -1,13 +1,14 @@
 import "@/assets/tailwind.css";
+import { contentAnimator } from "@/lib/animator";
 import logger from "@/lib/loggers";
 import { ExtractorFactory } from "@/services/extractors/extractor-factory";
-import { UniversalLayoutManager } from "@/services/layout/layout-manager";
+import { LayoutManager } from "@/services/layout/layout-manager";
 import { LayoutMessageHandler } from "@/services/layout/layout-message-handler";
-import { themeManager } from "@/services/layout/theme-manager";
+import { themeManager } from "@/services/layout/layout-theme-manager";
+import { ShadowRootAIManager } from "@/services/layout/shadow-root-ai-manager";
 import { AnimationMessageType } from "@/types/animation";
 import { ContentScriptMessage } from "@/types/common";
 import { LayoutMessageType } from "@/types/layout";
-import { contentAnimator } from "@/utils/animator";
 
 export default defineContentScript({
   matches: ["<all_urls>"],
@@ -17,8 +18,17 @@ export default defineContentScript({
   async main(ctx) {
     logger.debug("Content script initialized");
 
-    // Initialize services
-    const layoutManager = new UniversalLayoutManager(ctx, themeManager);
+    // Create shadow root with AI infrastructure immediately
+    const shadowRootAIManager = new ShadowRootAIManager(ctx);
+    await shadowRootAIManager.initialize();
+
+    // Initialize layout manager with reference to shadow root AI
+    const layoutManager = new LayoutManager(
+      ctx,
+      themeManager,
+      undefined,
+      shadowRootAIManager
+    );
     const layoutMessageHandler = new LayoutMessageHandler(layoutManager);
 
     // Set up message listener
@@ -27,35 +37,31 @@ export default defineContentScript({
         try {
           switch (request?.type) {
             case LayoutMessageType.LAYOUT: {
-              await contentAnimator.animateElementsOut("scale");
               layoutMessageHandler.handle(request, sender, sendResponse);
-              return true; // Required for async response
+              return true;
             }
 
             case LayoutMessageType.GEN_LAYOUT: {
-              const bodyText = document.body.innerText;
-              const html = document.documentElement.outerHTML;
-
-              // const orderedContent = extractContentWithHTMLTags();
               const htmlExtractor = ExtractorFactory.getExtractor("html");
               const orderedContent = htmlExtractor.extract();
+
+              // Start AI generation immediately in shadow root
+              shadowRootAIManager.startLayoutComponentAIGeneration(
+                "wikipedia",
+                orderedContent
+              );
+
               logger.debug("Extracted Data: ", orderedContent);
-
-              logger.warn("Body Text", bodyText);
-              logger.warn("HTML", html);
-
               return true;
             }
 
             case AnimationMessageType.ANIMATE_ELEMENTS: {
-              // await elementAnimator.animateElementsOut("scale");
               await contentAnimator.animateElementsOut("scale");
               sendResponse({ success: true });
               return true;
             }
 
             case AnimationMessageType.ANIMATE_ELEMENTS_BACK: {
-              // await elementAnimator.animateElementsOut("scale");
               await contentAnimator.resetAnimations();
               sendResponse({ success: true });
               return true;
@@ -63,7 +69,6 @@ export default defineContentScript({
 
             default: {
               logger.warn("Unknown message type received:", request);
-
               return false;
             }
           }
