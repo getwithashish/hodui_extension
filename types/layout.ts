@@ -55,7 +55,6 @@ export enum LayoutAction {
 
 export enum LayoutMessageType {
   LAYOUT = "LAYOUT_MESSAGE",
-  GEN_LAYOUT = "GENERATIVE_LAYOUT_MESSAGE",
 }
 
 export interface LayoutContentScriptMessage {

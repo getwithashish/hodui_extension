@@ -42,22 +42,6 @@ function App() {
     }
   };
 
-  const handleGenerationButtonClick = async () => {
-    try {
-      const success = await sendMessage({
-        type: LayoutMessageType.GEN_LAYOUT,
-        action: LayoutAction.MOUNT,
-        layoutId: "kokonut",
-      });
-
-      if (success) {
-        setIsMounted(true);
-      }
-    } catch (error) {
-      logger.error("Failed to mount component:", error);
-    }
-  };
-
   const handleAnimationButtonClick = async () => {
     try {
       const success = await sendMessage({
@@ -98,10 +82,6 @@ function App() {
 
       <ParticleButton onClick={handleComponentButtonClick}>
         {isMounted ? "Component Mounted" : "Mount Component"}
-      </ParticleButton>
-
-      <ParticleButton onClick={handleGenerationButtonClick}>
-        {isMounted ? "Generated" : "Generate"}
       </ParticleButton>
 
       <ParticleButton onClick={handleAnimationButtonClick}>

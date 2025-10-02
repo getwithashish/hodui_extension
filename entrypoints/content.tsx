@@ -9,6 +9,7 @@ import { ShadowRootAIManager } from "@/services/layout/shadow-root-ai-manager";
 import { AnimationMessageType } from "@/types/animation";
 import { ContentScriptMessage } from "@/types/common";
 import { LayoutMessageType } from "@/types/layout";
+import TurndownService from "turndown";
 
 export default defineContentScript({
   matches: ["<all_urls>"],
@@ -37,21 +38,19 @@ export default defineContentScript({
         try {
           switch (request?.type) {
             case LayoutMessageType.LAYOUT: {
-              layoutMessageHandler.handle(request, sender, sendResponse);
-              return true;
-            }
-
-            case LayoutMessageType.GEN_LAYOUT: {
               const htmlExtractor = ExtractorFactory.getExtractor("html");
-              const orderedContent = htmlExtractor.extract();
+              const miniaturizedHtmlPageContent = htmlExtractor.extract();
+
+              const turndownService = new TurndownService();
+              const markdownPageContent = turndownService.turndown(miniaturizedHtmlPageContent);
 
               // Start AI generation immediately in shadow root
               shadowRootAIManager.startLayoutComponentAIGeneration(
-                "wikipedia",
-                orderedContent
+                request.layoutId,
+                markdownPageContent
               );
 
-              logger.debug("Extracted Data: ", orderedContent);
+              layoutMessageHandler.handle(request, sender, sendResponse);
               return true;
             }
 

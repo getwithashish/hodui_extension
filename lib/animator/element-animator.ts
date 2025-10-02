@@ -1,14 +1,18 @@
+import { AnimationClassProvider } from "@/lib/animator/animation-class-provider";
+import { ElementDepthCalculator } from "@/lib/animator/element-depth-calculator";
+import { ElementFilter } from "@/lib/animator/element-filter";
 import logger from "@/lib/loggers";
 import { AnimationType } from "@/types/animation";
-import { AnimationClassProvider } from "@/lib/animator/animation-class-provider";
-import { ElementFilter } from "@/lib/animator/element-filter";
 
 export class ElementAnimator {
+  private depthCalculator: ElementDepthCalculator;
+
   constructor(
     private elementFilter: ElementFilter,
     private animationClassProvider: AnimationClassProvider
   ) {
     this.injectStyles();
+    this.depthCalculator = new ElementDepthCalculator();
   }
 
   private injectStyles() {
@@ -193,33 +197,62 @@ export class ElementAnimator {
       return;
     }
 
-    // Apply reverse animations
-    const elementsToReverse: { element: Element; reverseClass: string }[] = [];
+    // Group elements by depth (shallow depth = outer elements)
+    const elementsWithDepth = Array.from(animatedElements)
+      .map((element) => ({
+        element,
+        depth: this.depthCalculator.getElementDepth(element),
+        reverseClass: this.getReverseAnimationClass(element),
+      }))
+      .filter((item) => item.reverseClass !== null);
 
-    animatedElements.forEach((element) => {
-      const reverseClass = this.getReverseAnimationClass(element);
-      if (reverseClass) {
-        elementsToReverse.push({ element, reverseClass });
-
-        // Remove the out animation class and add the in animation class
-        element.classList.remove(
-          "hodui-fade-out",
-          "hodui-slide-left",
-          "hodui-slide-right",
-          "hodui-slide-up",
-          "hodui-slide-down",
-          "hodui-scale-out",
-          "hodui-rotate-out"
-        );
-
-        requestAnimationFrame(() => {
-          element.classList.add(reverseClass);
-        });
+    // Group by depth and sort (shallow depths first)
+    const depthGroups = new Map<
+      number,
+      { element: Element; reverseClass: string }[]
+    >();
+    elementsWithDepth.forEach(({ element, depth, reverseClass }) => {
+      if (reverseClass === null) {
+        reverseClass = ""; // or set to a default string value
       }
+      if (!depthGroups.has(depth)) {
+        depthGroups.set(depth, []);
+      }
+      depthGroups.get(depth)!.push({ element, reverseClass });
+    });
+
+    // Sort depths ascending (outer elements first)
+    const sortedDepths = Array.from(depthGroups.keys()).sort((a, b) => a - b);
+
+    // Apply animations with delay based on depth
+    sortedDepths.forEach((depth, index) => {
+      const group = depthGroups.get(depth)!;
+      const delay = index * 100; // 100ms between layers
+
+      setTimeout(() => {
+        group.forEach(({ element, reverseClass }) => {
+          // Remove the out animation class and add the in animation class
+          element.classList.remove(
+            "hodui-fade-out",
+            "hodui-slide-left",
+            "hodui-slide-right",
+            "hodui-slide-up",
+            "hodui-slide-down",
+            "hodui-scale-out",
+            "hodui-rotate-out"
+          );
+
+          requestAnimationFrame(() => {
+            element.classList.add(reverseClass);
+          });
+        });
+      }, delay);
     });
 
     // Wait for the longest transition to complete
-    const maxDuration = this.getMaxTransitionDuration(animatedElements);
+    const maxDuration =
+      this.getMaxTransitionDuration(animatedElements) +
+      sortedDepths.length * 100;
 
     return new Promise<void>((resolve) => {
       setTimeout(() => {

@@ -2,7 +2,6 @@ import logger from "@/lib/loggers";
 import { AISession, BackgroundAIContextType } from "@/types/ai";
 import { experimental_useObject as useObject } from "@ai-sdk/react";
 import React, { createContext, useCallback, useEffect, useRef } from "react";
-import TurndownService from "turndown";
 import { ZodType } from "zod";
 
 export const BackgroundAIContext =
@@ -37,12 +36,9 @@ const AISessionComponent: React.FC<{
   // Submit data once
   useEffect(() => {
     if (!hasSubmitted.current) {
-      const turndownService = new TurndownService();
-      const markdownData = turndownService.turndown(sourceData);
-
       logger.info(`[${componentId}] Submitting to useObject`);
 
-      generateComponentData(markdownData);
+      generateComponentData(sourceData);
 
       hasSubmitted.current = true;
     }
