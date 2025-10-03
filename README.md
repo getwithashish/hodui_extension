@@ -29,6 +29,9 @@ Set `NODE_ENV` as `production` on production environment
 
 Avoid using things like next/link because next framework-related components are not supported in WXT.
 
+> Do the layout component animation in the component itself. That way, you could have different animation for different kinds of layout, rather than restricting all layouts to have the same mounting and unmounting animation.
+You only need to write the source page mounting and unmounting animation in the extension.
+
 
 # Documentation
 

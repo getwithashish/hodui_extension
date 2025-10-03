@@ -1,4 +1,4 @@
-import { BackgroundAIContext } from "@/services/layout/background-ai-provider";
+import { BackgroundAIContext } from "@/components/background-ai-provider";
 import { useContext } from "react";
 
 export const useBackgroundAI = () => {

@@ -59,10 +59,6 @@ export const LayoutComponentWrapper: React.FC<LayoutComponentWrapperProps> = ({
         componentData={layoutData}
         isComponentDataLoading={isLayoutDataLoading}
       />
-      {/* <WikipediaLayout
-        componentData={layoutData}
-        isComponentDataLoading={isLayoutDataLoading}
-      /> */}
     </div>
   );
 };

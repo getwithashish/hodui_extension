@@ -8,7 +8,6 @@ import { useState } from "react";
 import logger from "@/lib/loggers";
 import { LayoutAction, LayoutMessageType } from "@/types/layout";
 import "./App.css";
-import { AnimationMessageType } from "@/types/animation";
 
 function App() {
   const { theme, toggleTheme } = useTheme();
@@ -43,34 +42,6 @@ function App() {
     }
   };
 
-  const handleAnimationButtonClick = async () => {
-    try {
-      const success = await sendMessage({
-        type: AnimationMessageType.ANIMATE_ELEMENTS,
-      });
-
-      if (success) {
-        setIsMounted(true);
-      }
-    } catch (error) {
-      logger.error("Failed to mount component:", error);
-    }
-  };
-
-  const handleAnimationResetButtonClick = async () => {
-    try {
-      const success = await sendMessage({
-        type: AnimationMessageType.ANIMATE_ELEMENTS_BACK,
-      });
-
-      if (success) {
-        setIsMounted(true);
-      }
-    } catch (error) {
-      logger.error("Failed to mount component:", error);
-    }
-  };
-
   return (
     <>
       <div>
@@ -83,14 +54,6 @@ function App() {
 
       <ParticleButton onClick={handleComponentButtonClick}>
         {isMounted ? "Component Mounted" : "Mount Component"}
-      </ParticleButton>
-
-      <ParticleButton onClick={handleAnimationButtonClick}>
-        Animate
-      </ParticleButton>
-
-      <ParticleButton onClick={handleAnimationResetButtonClick}>
-        Animate Back
       </ParticleButton>
 
       <p className="read-the-docs">&copy; 2025 YAHodu. All rights reserved.</p>

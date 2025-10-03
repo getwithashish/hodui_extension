@@ -2,7 +2,7 @@ import { ContentScriptContext } from "#imports";
 import { ShadowRootAIContainer } from "@/components/shadow-root-ai-container";
 import logger from "@/lib/loggers";
 import { layoutRegistry } from "@/registries/layout-registry";
-import { BackgroundAIProvider } from "@/services/layout/background-ai-provider";
+import { BackgroundAIProvider } from "@/components/background-ai-provider";
 import { BackgroundAIContextType } from "@/types/ai";
 import { HtmlElementIDs } from "@/types/layout";
 import React from "react";

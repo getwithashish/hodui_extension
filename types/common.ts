@@ -1,8 +1,4 @@
 import {
-  AnimationContentScriptMessage,
-  AnimationMessageType,
-} from "@/types/animation";
-import {
   LayoutContentScriptMessage,
   LayoutMessageType,
   LayoutMountResult,
@@ -10,11 +6,9 @@ import {
 
 export type MountResult = LayoutMountResult | null;
 
-export type MessageType = LayoutMessageType | AnimationMessageType;
+export type MessageType = LayoutMessageType;
 
-export type ContentScriptMessage =
-  | LayoutContentScriptMessage
-  | AnimationContentScriptMessage;
+export type ContentScriptMessage = LayoutContentScriptMessage;
 
 export enum Environments {
   PROD = "production",

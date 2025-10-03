@@ -1,12 +1,10 @@
 import "@/assets/tailwind.css";
-import { contentAnimator } from "@/lib/animator";
 import logger from "@/lib/loggers";
 import { ExtractorFactory } from "@/services/extractors/extractor-factory";
 import { LayoutManager } from "@/services/layout/layout-manager";
 import { LayoutMessageHandler } from "@/services/layout/layout-message-handler";
 import { themeManager } from "@/services/layout/layout-theme-manager";
 import { ShadowRootAIManager } from "@/services/layout/shadow-root-ai-manager";
-import { AnimationMessageType } from "@/types/animation";
 import { ContentScriptMessage } from "@/types/common";
 import { LayoutMessageType } from "@/types/layout";
 import TurndownService from "turndown";
@@ -42,7 +40,9 @@ export default defineContentScript({
               const miniaturizedHtmlPageContent = htmlExtractor.extract();
 
               const turndownService = new TurndownService();
-              const markdownPageContent = turndownService.turndown(miniaturizedHtmlPageContent);
+              const markdownPageContent = turndownService.turndown(
+                miniaturizedHtmlPageContent
+              );
 
               // Start AI generation immediately in shadow root
               shadowRootAIManager.startLayoutComponentAIGeneration(
@@ -51,18 +51,6 @@ export default defineContentScript({
               );
 
               layoutMessageHandler.handle(request, sender, sendResponse);
-              return true;
-            }
-
-            case AnimationMessageType.ANIMATE_ELEMENTS: {
-              await contentAnimator.animateUnmounting("scale");
-              sendResponse({ success: true });
-              return true;
-            }
-
-            case AnimationMessageType.ANIMATE_ELEMENTS_BACK: {
-              await contentAnimator.animateMounting();
-              sendResponse({ success: true });
               return true;
             }
 

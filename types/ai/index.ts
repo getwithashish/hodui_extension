@@ -8,6 +8,13 @@ export interface AISession {
   componentDataError?: Error;
 }
 
+export type AISessionComponentProps = {
+  componentId: string;
+  componentSchema: ZodType;
+  sourceData: string;
+  onComponentDataUpdate: (session: AISession) => void;
+};
+
 export interface BackgroundAIContextType {
   startGeneration: (
     layoutId: string,

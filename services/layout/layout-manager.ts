@@ -9,7 +9,7 @@ import ReactDOM from "react-dom/client";
 import { LayoutThemeManager } from "@/services/layout/layout-theme-manager";
 import { ShadowDomManager } from "@/services/layout/shadow-dom-manager";
 import { ShadowRootAIManager } from "@/services/layout/shadow-root-ai-manager";
-import { BackgroundAIProvider } from "@/services/layout/background-ai-provider";
+import { BackgroundAIProvider } from "@/components/background-ai-provider";
 
 export class LayoutManager implements LayoutManagerInterface {
   private layoutInstances: Map<
